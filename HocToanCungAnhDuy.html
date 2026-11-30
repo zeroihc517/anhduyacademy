@@ -225,7 +225,9 @@
                         <button class="btn-course active" id="btnNavTongHop" onclick="loadTongHopView()">
                             <i class="fa-solid fa-link"></i> Tổng hợp Link
                         </button>
-                        
+                        <button class="btn-qa-menu mt-0" id="btnNavHocPhi" onclick="openHocPhiSection()">
+                    <i class="fa-solid fa-wallet fa-lg"></i> Quản lý Học phí
+                </button>
                         <!-- Danh sách không chia học kỳ -->
                         <div id="dynamicCourseList" class="course-list mt-2">
                             <span class="text-muted small px-2">Đang tải danh sách...</span>
@@ -313,6 +315,22 @@
                 
                 <div id="qaListArea"></div>
             </div>
+<!-- SECTION QUẢN LÝ HỌC PHÍ (IFRAME) -->
+            <div id="hocPhiSection" class="d-none" style="flex: 1; display: flex; flex-direction: column;">
+                <iframe
+                    id="hocPhiIframe"
+                    data-src="admin-hocphi.html"
+                    style="width: 100%; height: calc(100vh - 60px); min-height: 760px; border: 1px solid var(--border-color); border-radius: 12px; background: #f1f5f9;">
+                </iframe>
+            </div>
+<!-- SECTION QUẢN LÝ HỌC PHÍ (IFRAME) -->
+            <div id="hocPhiSection" class="d-none" style="flex: 1; display: flex; flex-direction: column;">
+                <iframe
+                    id="hocPhiIframe"
+                    data-src="admin-hocphi.html"
+                    style="width: 100%; height: calc(100vh - 60px); min-height: 760px; border: 1px solid var(--border-color); border-radius: 12px; background: #f1f5f9;">
+                </iframe>
+            </div>
         </main>
     </div>
 
@@ -339,7 +357,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
     <script>
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwZrfbpywKKfgRqlUZntM5Gua87xmyWcdXtlVgWFpXQp4dYA2N8lmFG9NKCPwfSXRHH0w/exec'; 
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwjFOrAUp8iHh-4wEQt315vMADIOZfe62WJXVf0cR1M-XgHWnCZ5i95vUVYzUqpDDva/exec'; 
 
         function postToGAS(payload, onSuccess, onError) {
             $.ajax({
@@ -367,12 +385,13 @@
         function resetNavActive() {
             $('.btn-course').removeClass('active');
             $('#btnNavQA').removeClass('active');
+		$('#btnNavHocPhi').removeClass('active');
         }
 
         function loadTongHopView() {
             resetNavActive();
             $('#btnNavTongHop').addClass('active');
-
+	$('#hocPhiSection').addClass('d-none');
             $('#tongHopSection').removeClass('d-none');
             $('#courseSection').addClass('d-none');
             $('#qaSection').addClass('d-none');
@@ -462,7 +481,26 @@
             return match ? match[0] : null;
         }
 
-       
+       function openHocPhiSection() {
+            resetNavActive();
+            $('#btnNavHocPhi').addClass('active');
+
+            $('#tongHopSection').addClass('d-none');
+            $('#courseSection').addClass('d-none');
+            $('#qaSection').addClass('d-none');
+            $('#hocPhiSection').removeClass('d-none');
+
+            // Chỉ gán src lần đầu tiên bấm vào (không tải lại khi chuyển qua lại)
+            const iframe = document.getElementById('hocPhiIframe');
+            if (iframe && !iframe.getAttribute('src')) {
+                iframe.setAttribute('src', iframe.getAttribute('data-src'));
+            }
+
+            if (window.innerWidth < 992) {
+                sidebar.classList.remove('show');
+                overlay.classList.remove('show');
+            }
+        }
 
 function loadDataByHocPhan(sheetName, element) {
             if(!sheetName) return;
@@ -473,7 +511,7 @@ function loadDataByHocPhan(sheetName, element) {
             $('#tongHopSection').addClass('d-none');
             $('#qaSection').addClass('d-none');
             $('#courseSection').removeClass('d-none');
-            
+            	$('#hocPhiSection').addClass('d-none');
             $('#tableWrapper').addClass('d-none');
             $('#instructorArea').addClass('d-none').html('');
 
@@ -656,7 +694,7 @@ function loadDataByHocPhan(sheetName, element) {
         function openQASection() {
             resetNavActive();
             $('#btnNavQA').addClass('active');
-
+	$('#hocPhiSection').addClass('d-none');
             $('#tongHopSection').addClass('d-none');
             $('#courseSection').addClass('d-none');
             $('#qaSection').removeClass('d-none');
