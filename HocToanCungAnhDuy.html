@@ -225,10 +225,14 @@
                         <button class="btn-course active" id="btnNavTongHop" onclick="loadTongHopView()">
                             <i class="fa-solid fa-link"></i> Tổng hợp Link
                         </button>
-                        <button class="btn-qa-menu mt-0" id="btnNavHocPhi" onclick="openHocPhiSection()">
-                    <i class="fa-solid fa-wallet fa-lg"></i> Quản lý Học phí
-                </button>
-                        <!-- Danh sách không chia học kỳ -->
+<button class="btn-qa-menu mt-2" id="btnNavHocSinh" onclick="openHocSinhSection()">
+                            <i class="fa-solid fa-users fa-lg"></i> Quản lý Học sinh
+                        </button>
+
+                        <button class="btn-qa-menu mt-1" id="btnNavHocPhi" onclick="openHocPhiSection()">
+                            <i class="fa-solid fa-wallet fa-lg"></i> Quản lý Học phí
+                        </button>
+             <!-- Danh sách không chia học kỳ -->
                         <div id="dynamicCourseList" class="course-list mt-2">
                             <span class="text-muted small px-2">Đang tải danh sách...</span>
                         </div>
@@ -315,6 +319,24 @@
                 
                 <div id="qaListArea"></div>
             </div>
+<!-- SECTION QUẢN LÝ HỌC SINH (GOOGLE SHEET IFRAME) -->
+<div id="hocSinhSection" class="d-none" style="flex: 1; display: flex; flex-direction: column;">
+    <iframe
+        id="hocSinhIframe"
+        data-src="https://docs.google.com/spreadsheets/d/1P_tVfyNHwWHATl_3WZ7ywuPdMbupjaNtXNDDgj6wUWM/edit?usp=sharing"
+        style="width: 100%; height: calc(100vh - 60px); min-height: 760px; border: 1px solid var(--border-color); border-radius: 12px; background: #ffffff;">
+    </iframe>
+</div>
+            <!-- SECTION QUẢN LÝ HỌC PHÍ (IFRAME) -->
+            <div id="hocPhiSection" class="d-none" style="flex: 1; display: flex; flex-direction: column;">
+                <iframe
+                    id="hocPhiIframe"
+                    data-src="admin-hocphi.html"
+                    style="width: 100%; height: calc(100vh - 60px); min-height: 760px; border: 1px solid var(--border-color); border-radius: 12px; background: #f1f5f9;">
+                </iframe>
+            </div>
+        </main>
+    </div>
 <!-- SECTION QUẢN LÝ HỌC PHÍ (IFRAME) -->
             <div id="hocPhiSection" class="d-none" style="flex: 1; display: flex; flex-direction: column;">
                 <iframe
@@ -385,7 +407,8 @@
         function resetNavActive() {
             $('.btn-course').removeClass('active');
             $('#btnNavQA').removeClass('active');
-		$('#btnNavHocPhi').removeClass('active');
+	$('#btnNavHocPhi').removeClass('active');
+    $('#btnNavHocSinh').removeClass('active');
         }
 
         function loadTongHopView() {
@@ -395,7 +418,7 @@
             $('#tongHopSection').removeClass('d-none');
             $('#courseSection').addClass('d-none');
             $('#qaSection').addClass('d-none');
-
+		$('#hocSinhSection').addClass('d-none');
             if(window.innerWidth < 992) {
                 sidebar.classList.remove('show');
                 overlay.classList.remove('show');
@@ -489,7 +512,7 @@
             $('#courseSection').addClass('d-none');
             $('#qaSection').addClass('d-none');
             $('#hocPhiSection').removeClass('d-none');
-
+$('#hocSinhSection').addClass('d-none');
             // Chỉ gán src lần đầu tiên bấm vào (không tải lại khi chuyển qua lại)
             const iframe = document.getElementById('hocPhiIframe');
             if (iframe && !iframe.getAttribute('src')) {
@@ -514,7 +537,7 @@ function loadDataByHocPhan(sheetName, element) {
             	$('#hocPhiSection').addClass('d-none');
             $('#tableWrapper').addClass('d-none');
             $('#instructorArea').addClass('d-none').html('');
-
+$('#hocSinhSection').addClass('d-none');
             if(window.innerWidth < 992) {
                 sidebar.classList.remove('show');
                 overlay.classList.remove('show');
@@ -914,6 +937,26 @@ function loadDataByHocPhan(sheetName, element) {
                 btn.html('<i class="fa-solid fa-reply"></i> Đăng câu trả lời').prop('disabled', false);
             });
         }
+function openHocSinhSection() {
+    resetNavActive();
+    $('#btnNavHocSinh').addClass('active');
+
+    $('#tongHopSection').addClass('d-none');
+    $('#courseSection').addClass('d-none');
+    $('#qaSection').addClass('d-none');
+    $('#hocPhiSection').addClass('d-none');
+    $('#hocSinhSection').removeClass('d-none');
+
+    const iframe = document.getElementById('hocSinhIframe');
+    if (iframe && !iframe.getAttribute('src')) {
+        iframe.setAttribute('src', iframe.getAttribute('data-src'));
+    }
+
+    if (window.innerWidth < 992) {
+        sidebar.classList.remove('show');
+        overlay.classList.remove('show');
+    }
+}
     </script>
 </body>
 </html>
