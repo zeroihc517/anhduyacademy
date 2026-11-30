@@ -514,13 +514,34 @@ function getTuitionData() {
   };
 }
 
-// Đồng bộ học sinh và trả kèm danh sách vừa thêm để web cập nhật RAM ngay
+// Đồng bộ học sinh: ưu tiên lấy từ tháng liền trước, CHỈ lấy học sinh đang ở trạng thái "Đang học" trong DS_HocSinh
 function initMonthTuition(namHoc, hocKy, thangThu) {
   var tNum = Number(thangThu) || 1;
   var sheets = ensureTuitionSheets();
   var dsSheet = sheets.dsSheet;
   var hpSheet = sheets.hpSheet;
 
+  // 1. Đọc DS_HocSinh để lập danh sách các mã HS đang "Đang học"
+  var activeMasterMap = {};
+  var activeMasterList = [];
+  if (dsSheet.getLastRow() > 1) {
+    var dsVals = dsSheet.getRange(2, 1, dsSheet.getLastRow() - 1, 8).getDisplayValues();
+    dsVals.forEach(function(r) {
+      var maHS = r[0];
+      var trangThai = String(r[4] || "Đang học").trim();
+      if (maHS && trangThai === "Đang học") {
+        activeMasterMap[maHS] = true;
+        activeMasterList.push({
+          maHS: maHS,
+          hoTen: r[1],
+          khoi: r[2],
+          hocPhi: Number(String(r[3]).replace(/[^\d]/g, "")) || 400000
+        });
+      }
+    });
+  }
+
+  // 2. Đọc bảng ThuHocPhi để kiểm tra HS đã có ở tháng này và danh sách tháng liền trước
   var existingMap = {};
   var prevMonthStudents = [];
   var prevMonth = tNum - 1;
@@ -564,28 +585,21 @@ function initMonthTuition(namHoc, hocKy, thangThu) {
     });
   }
 
+  // 3. Nếu có tháng liền trước -> chỉ đồng bộ những em vẫn còn "Đang học"
   if (prevMonth >= 1 && prevMonthStudents.length > 0) {
     sourceMsg = "từ Tháng số " + ("0" + prevMonth).slice(-2);
     prevMonthStudents.forEach(function(s) {
-      if (s.maHS && !existingMap[s.maHS]) {
+      if (s.maHS && activeMasterMap[s.maHS] && !existingMap[s.maHS]) {
         pushRow(s.maHS, s.hoTen, s.khoi, s.phaiDong);
       }
     });
   } else {
     sourceMsg = "từ Danh sách học sinh gốc";
-    if (dsSheet.getLastRow() > 1) {
-      var dsVals = dsSheet.getRange(2, 1, dsSheet.getLastRow() - 1, 8).getDisplayValues();
-      dsVals.forEach(function(r) {
-        var maHS = r[0];
-        var hoTen = r[1];
-        var khoi = r[2];
-        var hocPhi = Number(String(r[3]).replace(/[^\d]/g, "")) || 400000;
-        var trangThai = r[4] || "Đang học";
-        if (maHS && trangThai === "Đang học" && !existingMap[maHS]) {
-          pushRow(maHS, hoTen, khoi, hocPhi);
-        }
-      });
-    }
+    activeMasterList.forEach(function(s) {
+      if (!existingMap[s.maHS]) {
+        pushRow(s.maHS, s.hoTen, s.khoi, s.hocPhi);
+      }
+    });
   }
 
   if (newRows.length > 0) {
@@ -598,7 +612,7 @@ function initMonthTuition(namHoc, hocKy, thangThu) {
     success: true,
     added: newRows.length,
     addedRecords: addedRecords,
-    message: "Đã đồng bộ " + newRows.length + " học sinh " + sourceMsg + " sang Tháng số " + ("0" + tNum).slice(-2)
+    message: "Đã đồng bộ " + newRows.length + " học sinh đang học " + sourceMsg + " sang Tháng số " + ("0" + tNum).slice(-2)
   };
 }
 
