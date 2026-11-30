@@ -1,0 +1,745 @@
+// ==========================================
+// 1. BỘ ĐỊNH TUYẾN GET (Lấy dữ liệu về HTML)
+// ==========================================
+// ==========================================
+// 1. BỘ ĐỊNH TUYẾN GET (Lấy dữ liệu về HTML)
+// ==========================================
+function doGet(e) {
+  if (!e || !e.parameter || !e.parameter.action) {
+    return jsonResponse({ error: "Thiếu action." });
+  }
+
+  var action = e.parameter.action;
+  try {
+    var result;
+    if (action === "getHocPhanList") {
+      result = getHocPhanList();
+    } else if (action === "getHocPhanData") {
+      result = getHocPhanData(e.parameter.sheetName);
+    } else if (action === "getWebLinks") {
+      result = getWebLinks();
+    } else if (action === "getAllHocPhanData") {
+      result = getAllHocPhanData();
+    } else if (action === "getQAData") {
+      result = getQAData();
+    } else if (action === "getImageLinks") {
+      result = getImageLinks(e.parameter.mon, e.parameter.tenBai);
+    } else if (action === "getTuitionData") {
+      // Tải toàn bộ dữ liệu học phí 1 lần duy nhất
+      result = getTuitionData();
+    } else {
+      return jsonResponse({ error: "Action không hợp lệ." });
+    }
+
+    return jsonResponse(result);
+  } catch (err) {
+    return jsonResponse({ error: err.toString() });
+  }
+}
+
+// ==========================================
+// 2. BỘ ĐỊNH TUYẾN POST (Gửi dữ liệu lên Sheets)
+// ==========================================
+function doPost(e) {
+  if (!e || !e.postData || !e.postData.contents) {
+    return ContentService.createTextOutput("Lỗi: Không có dữ liệu gửi lên.").setMimeType(ContentService.MimeType.TEXT);
+  }
+
+  try {
+    var payload = JSON.parse(e.postData.contents);
+    var action = payload.action;
+    var result;
+
+    // --- Các action cũ của hệ thống ---
+    if (action === "submitQuestion") {
+      result = submitQuestion(payload.mssv, payload.question);
+    } else if (action === "submitVote") {
+      result = submitVote(payload.rowIndex, payload.type);
+    } else if (action === "replyToAdmin") {
+      result = replyToAdmin(payload.rowIndex, payload.replyText);
+    } else if (action === "adminReplyQuestion") {
+      result = adminReplyQuestion(payload.rowIndex, payload.replyText);
+    } else if (action === "saveLessonImages") {
+      result = saveLessonImages(payload.tenMonHoc, payload.chuongSo, payload.baiSo, payload.tenBai, payload.linkAnh);
+    } else if (action === "logEnterLeave") {
+      result = logEnterLeave(payload.mssv, payload.name, payload.status);
+    }
+    // --- Các action Quản lý Học phí ---
+    else if (action === "saveTermConfig") {
+      result = saveTermConfig(payload);
+    } else if (action === "setDefaultTerm") {
+      result = setDefaultTerm(payload.namHoc, payload.hocKy);
+    } else if (action === "initMonthTuition") {
+      result = initMonthTuition(payload.namHoc, payload.hocKy, payload.thangThu);
+    } else if (action === "saveTuitionRow") {
+      result = saveTuitionRow(payload);
+    } else if (action === "addStudent") {
+      result = addStudent(payload);
+    } else if (action === "addExistingStudentsToMonth") {
+      result = addExistingStudentsToMonth(payload); 
+    } else if (action === "updateStudentMaster") {
+      result = updateStudentMaster(payload);
+    } else if (action === "removeTuitionRow") {
+      result = removeTuitionRow(payload.namHoc, payload.hocKy, payload.thangThu, payload.maHS);
+    } else {
+      return ContentService.createTextOutput("Lỗi: Action không hợp lệ.").setMimeType(ContentService.MimeType.TEXT);
+    }
+
+    if (typeof result === "object") {
+      return jsonResponse(result);
+    } else {
+      return ContentService.createTextOutput(result).setMimeType(ContentService.MimeType.TEXT);
+    }
+  } catch (err) {
+    return jsonResponse({ error: "Lỗi máy chủ: " + err.toString() });
+  }
+}
+
+function jsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ==========================================
+// 3. MODULE QUẢN LÝ HỌC PHÍ & ĐIỂM DANH
+// ==========================================
+var SYSTEM_SHEETS = [
+  "Q&A", "WEB", "ChiTietAnh", "LogVaoRa",
+  "CauHinhHocKy", "DS_HocSinh", "ThuHocPhi",
+  "Thu tiền", "TKB", "Lớp 10", "Lớp 11", "Lớp 12"
+];
+
+function ensureTuitionSheets() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  var cfgSheet = ss.getSheetByName("CauHinhHocKy");
+  if (!cfgSheet) {
+    cfgSheet = ss.insertSheet("CauHinhHocKy");
+    cfgSheet.appendRow(["NamHoc", "HocKy", "SoThang", "MacDinh"]);
+    cfgSheet.getRange("A1:D1").setFontWeight("bold").setBackground("#0f4c81").setFontColor("white");
+    cfgSheet.setFrozenRows(1);
+  }
+
+  var dsSheet = ss.getSheetByName("DS_HocSinh");
+  if (!dsSheet) {
+    dsSheet = ss.insertSheet("DS_HocSinh");
+    dsSheet.appendRow(["MaHS", "HoTen", "Khoi", "HocPhiChuan", "TrangThai", "KyBatDau", "KyNghi", "GhiChu"]);
+    dsSheet.getRange("A1:H1").setFontWeight("bold").setBackground("#0f4c81").setFontColor("white");
+    dsSheet.setFrozenRows(1);
+  }
+
+  var hpSheet = ss.getSheetByName("ThuHocPhi");
+  if (!hpSheet) {
+    hpSheet = ss.insertSheet("ThuHocPhi");
+    hpSheet.appendRow([
+      "NamHoc", "HocKy", "ThangThu", "MaHS", "HoTen", "Khoi",
+      "B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8",
+      "SoBuoi", "PhaiDong", "DaDong", "ConNo", "TrangThai", "NgayDong", "GhiChu"
+    ]);
+    hpSheet.getRange("A1:U1").setFontWeight("bold").setBackground("#0f4c81").setFontColor("white");
+    hpSheet.setFrozenRows(1);
+  }
+
+  return { cfgSheet: cfgSheet, dsSheet: dsSheet, hpSheet: hpSheet };
+}
+
+
+function saveTermConfig(p) {
+  var sheets = ensureTuitionSheets();
+  var cfgSheet = sheets.cfgSheet;
+  var lastRow = cfgSheet.getLastRow();
+  var targetRow = -1;
+
+  if (lastRow > 1) {
+    var vals = cfgSheet.getRange(2, 1, lastRow - 1, 2).getDisplayValues();
+    for (var i = 0; i < vals.length; i++) {
+      if (vals[i][0] === p.namHoc && vals[i][1] === p.hocKy) {
+        targetRow = i + 2;
+        break;
+      }
+    }
+  }
+
+  if (p.isDefault && lastRow > 1) {
+    cfgSheet.getRange(2, 4, lastRow - 1, 1).setValue("");
+  }
+
+  var row = [p.namHoc, p.hocKy, Number(p.soThang) || 4, p.isDefault ? "TRUE" : ""];
+  if (targetRow === -1) {
+    cfgSheet.appendRow(row);
+  } else {
+    if (p.isDefault === undefined) {
+      row[3] = cfgSheet.getRange(targetRow, 4).getDisplayValue();
+    }
+    cfgSheet.getRange(targetRow, 1, 1, 4).setValues([row]);
+  }
+  return { success: true, message: "Đã lưu kỳ học!" };
+}
+
+function setDefaultTerm(namHoc, hocKy) {
+  var sheets = ensureTuitionSheets();
+  var cfgSheet = sheets.cfgSheet;
+  var lastRow = cfgSheet.getLastRow();
+  if (lastRow <= 1) return { error: "Chưa có kỳ học nào." };
+
+  var vals = cfgSheet.getRange(2, 1, lastRow - 1, 2).getDisplayValues();
+  var flags = [];
+  for (var i = 0; i < vals.length; i++) {
+    flags.push([vals[i][0] === namHoc && vals[i][1] === hocKy ? "TRUE" : ""]);
+  }
+  cfgSheet.getRange(2, 4, lastRow - 1, 1).setValues(flags);
+  return { success: true, message: "Đã đặt " + namHoc + " (" + hocKy + ") làm kỳ mặc định hiện tại!" };
+}
+
+
+
+function saveTuitionRow(p) {
+  var sheets = ensureTuitionSheets();
+  var hpSheet = sheets.hpSheet;
+  var lastRow = hpSheet.getLastRow();
+  if (lastRow <= 1) return { error: "Không tìm thấy dữ liệu." };
+
+  var keys = hpSheet.getRange(2, 1, lastRow - 1, 4).getDisplayValues();
+  var targetRow = -1;
+  for (var i = 0; i < keys.length; i++) {
+    if (keys[i][0] === p.namHoc && keys[i][1] === p.hocKy && Number(keys[i][2]) === Number(p.thangThu) && keys[i][3] === p.maHS) {
+      targetRow = i + 2;
+      break;
+    }
+  }
+  if (targetRow === -1) return { error: "Không tìm thấy học sinh trong tháng này." };
+
+  var buoi = (p.buoi || ["", "", "", "", "", "", "", ""]).map(function(v) { return String(v || "").trim(); });
+  // Cả ngày học và dấu 'x' (nghỉ) đều được tính vào tổng số buổi
+  var soBuoi = buoi.filter(function(b) { return b !== ""; }).length;
+
+  var phaiDong = Number(p.phaiDong) || 0;
+  var daDong = Number(p.daDong) || 0;
+  var conNo = Math.max(0, phaiDong - daDong);
+
+  var trangThai = "Chưa đóng";
+  if (phaiDong === 0) trangThai = "Miễn phí";
+  else if (daDong >= phaiDong) trangThai = "Đã đóng";
+  else if (daDong > 0) trangThai = "Đóng thiếu";
+
+  var ngayDong = p.ngayDong || "";
+  if (daDong > 0 && !ngayDong) {
+    ngayDong = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd/MM/yyyy HH:mm");
+  }
+  if (daDong === 0) ngayDong = "";
+
+  hpSheet.getRange(targetRow, 7, 1, 8).setNumberFormat("@");
+  hpSheet.getRange(targetRow, 7, 1, 15).setValues([[
+    buoi[0], buoi[1], buoi[2], buoi[3], buoi[4], buoi[5], buoi[6], buoi[7],
+    soBuoi, phaiDong, daDong, conNo, trangThai, ngayDong, p.ghiChu || ""
+  ]]);
+
+  return { success: true, soBuoi: soBuoi, conNo: conNo, trangThai: trangThai, ngayDong: ngayDong };
+}
+
+
+
+function updateStudentMaster(p) {
+  var sheets = ensureTuitionSheets();
+  var dsSheet = sheets.dsSheet;
+  var lastRow = dsSheet.getLastRow();
+  if (lastRow <= 1) return { error: "Danh sách trống." };
+
+  var ids = dsSheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues();
+  var targetRow = -1;
+  for (var i = 0; i < ids.length; i++) {
+    if (ids[i][0] === p.maHS) { targetRow = i + 2; break; }
+  }
+  if (targetRow === -1) return { error: "Không tìm thấy mã học sinh." };
+
+  dsSheet.getRange(targetRow, 2, 1, 7).setValues([[
+    p.hoTen, p.khoi, Number(p.hocPhiChuan) || 400000, p.trangThai,
+    p.kyBatDau || "", p.trangThai === "Đã nghỉ" ? (p.kyNghi || "") : "", p.ghiChu || ""
+  ]]);
+  return { success: true, message: "Đã cập nhật trạng thái của " + p.hoTen };
+}
+
+function removeTuitionRow(namHoc, hocKy, thangThu, maHS) {
+  var sheets = ensureTuitionSheets();
+  var hpSheet = sheets.hpSheet;
+  var lastRow = hpSheet.getLastRow();
+  if (lastRow <= 1) return { error: "Không tìm thấy dữ liệu." };
+
+  var keys = hpSheet.getRange(2, 1, lastRow - 1, 4).getDisplayValues();
+  for (var i = keys.length - 1; i >= 0; i--) {
+    if (keys[i][0] === namHoc && keys[i][1] === hocKy && Number(keys[i][2]) === Number(thangThu) && keys[i][3] === maHS) {
+      hpSheet.deleteRow(i + 2);
+      return { success: true, message: "Đã gỡ khỏi Tháng số " + ("0" + thangThu).slice(-2) };
+    }
+  }
+  return { error: "Không tìm thấy dòng cần gỡ." };
+}
+
+// HÀM TIỆN ÍCH CHẠY 1 LẦN: Chuyển toàn bộ 141 HS từ sheet "Thu tiền" cũ sang "DS_HocSinh"
+function importFromOldThuTienSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var oldSheet = ss.getSheetByName("Thu tiền");
+  if (!oldSheet) throw new Error("Không tìm thấy sheet 'Thu tiền'.");
+
+  var sheets = ensureTuitionSheets();
+  var dsSheet = sheets.dsSheet;
+  var values = oldSheet.getDataRange().getDisplayValues();
+  var newRows = [];
+  var count = 0;
+
+  for (var i = 0; i < values.length; i++) {
+    var stt = String(values[i][0]).trim();
+    var hoTen = String(values[i][1]).trim();
+    var khoi = String(values[i][2]).trim();
+    if (/^\d+$/.test(stt) && hoTen && khoi.indexOf("Khối") !== -1) {
+      count++;
+      var maHS = "HS" + ("000" + count).slice(-3);
+      newRows.push([maHS, hoTen, khoi, 400000, "Đang học", "", "", ""]);
+    }
+  }
+  if (newRows.length > 0) {
+    dsSheet.getRange(dsSheet.getLastRow() + 1, 1, newRows.length, 8).setValues(newRows);
+  }
+  Logger.log("Đã import thành công " + newRows.length + " học sinh!");
+}
+
+// ==========================================
+// 4. CÁC HÀM CŨ CỦA HỆ THỐNG (GIỮ NGUYÊN)
+// ==========================================
+function saveLessonImages(tenMonHoc, chuongSo, baiSo, tenBai, linkAnh) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName("ChiTietAnh");
+  if (!sheet) {
+    sheet = ss.insertSheet("ChiTietAnh");
+    sheet.appendRow(["Tên Môn Học", "Chương Số", "Bài Số", "Tên Bài", "Link Ảnh", "Thời Gian"]);
+    sheet.getRange("A1:F1").setFontWeight("bold").setBackground("#0f4c81").setFontColor("white");
+  }
+  var timestamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd/MM/yyyy HH:mm:ss");
+  sheet.appendRow([tenMonHoc, chuongSo, baiSo, tenBai, linkAnh, timestamp]);
+  return "Đã lưu link ảnh thành công!";
+}
+
+function getImageLinks(mon, tenBai) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName("ChiTietAnh");
+  if (!sheet || sheet.getLastRow() <= 1) return "";
+  var data = sheet.getRange(2, 1, sheet.getLastRow() - 1, 5).getDisplayValues();
+  for (var i = 0; i < data.length; i++) {
+    var rowMon = String(data[i][0]).trim().toLowerCase();
+    var rowTenBai = String(data[i][3]).trim().toLowerCase();
+    if (rowMon.includes(String(mon).trim().toLowerCase()) &&
+        rowTenBai.includes(String(tenBai).trim().toLowerCase())) {
+      return data[i][4];
+    }
+  }
+  return "";
+}
+
+function getHocPhanList() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var list = [];
+  ss.getSheets().forEach(function(sheet) {
+    var name = sheet.getName();
+    if (SYSTEM_SHEETS.indexOf(name) === -1) {
+      list.push(name);
+    }
+  });
+  return list;
+}
+
+function getWebLinks() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName("WEB");
+  if (!sheet || sheet.getLastRow() <= 1) return [];
+  return sheet.getRange(2, 1, sheet.getLastRow() - 1, 4).getDisplayValues();
+}
+
+function getHocPhanData(sheetName) {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName(sheetName);
+    if (!sheet || sheet.getLastRow() === 0) return [];
+    return sheet.getDataRange().getDisplayValues();
+  } catch (e) {
+    return [["Lỗi hệ thống: " + e.toString()]];
+  }
+}
+
+function getAllHocPhanData() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var allData = {};
+  ss.getSheets().forEach(function(sheet) {
+    var name = sheet.getName();
+    if (SYSTEM_SHEETS.indexOf(name) === -1) {
+      allData[name] = sheet.getLastRow() === 0 ? [] : sheet.getDataRange().getDisplayValues();
+    }
+  });
+  return allData;
+}
+
+function submitQuestion(mssv, questionText) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var qaSheet = ss.getSheetByName("Q&A");
+  if (!qaSheet) {
+    qaSheet = ss.insertSheet("Q&A");
+    qaSheet.appendRow(["Thời gian", "Mã số sinh viên", "Câu hỏi", "Trả lời của Admin", "👍 Hữu ích", "👎 Chưa rõ"]);
+  }
+  var timestamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd/MM/yyyy HH:mm:ss");
+  qaSheet.appendRow([timestamp, mssv, questionText, "", 0, 0]);
+  return "Đã gửi câu hỏi thành công!";
+}
+
+function replyToAdmin(rowIndex, replyText) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var qaSheet = ss.getSheetByName("Q&A");
+  var answerCell = qaSheet.getRange(rowIndex, 4);
+  var currentAnswer = answerCell.getValue();
+  var timestamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd/MM/yyyy HH:mm");
+  answerCell.setValue(currentAnswer + "\n\n[SV]\n(" + timestamp + ")\n" + replyText + "\n[/SV]\n\n");
+  return "Đã gửi phản hồi thành công!";
+}
+
+function submitVote(rowIndex, voteType) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var qaSheet = ss.getSheetByName("Q&A");
+  var colIndex = (voteType === "up") ? 5 : 6;
+  var cell = qaSheet.getRange(rowIndex, colIndex);
+  cell.setValue((parseInt(cell.getValue()) || 0) + 1);
+  return {
+    up: parseInt(qaSheet.getRange(rowIndex, 5).getValue()) || 0,
+    down: parseInt(qaSheet.getRange(rowIndex, 6).getValue()) || 0
+  };
+}
+
+function getQAData() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var qaSheet = ss.getSheetByName("Q&A");
+  if (!qaSheet || qaSheet.getLastRow() <= 1) return [];
+  var data = qaSheet.getRange(2, 1, qaSheet.getLastRow() - 1, 6).getDisplayValues();
+  for (var i = 0; i < data.length; i++) {
+    data[i].push(i + 2);
+  }
+  return data.reverse();
+}
+
+function adminReplyQuestion(rowIndex, adminReplyText) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Q&A");
+  if (!sheet) return "Lỗi hệ thống!";
+  sheet.getRange(rowIndex, 4).setValue(adminReplyText);
+  return "Đã đăng câu trả lời thành công!";
+}
+
+function logEnterLeave(mssv, name, status) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName("LogVaoRa");
+  if (!sheet) {
+    sheet = ss.insertSheet("LogVaoRa");
+    sheet.appendRow(["Thời gian", "MSSV", "Họ Tên", "Trạng thái"]);
+    sheet.getRange("A1:D1").setFontWeight("bold").setBackground("#0f4c81").setFontColor("white");
+  }
+  var timestamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd/MM/yyyy HH:mm:ss");
+  sheet.appendRow([timestamp, mssv, name, status]);
+  return "Đã ghi nhận";
+}
+
+// TẢI TOÀN BỘ DỮ LIỆU 1 LẦN DUY NHẤT (terms + students + toàn bộ ThuHocPhi)
+function getTuitionData() {
+  var sheets = ensureTuitionSheets();
+  var cfgSheet = sheets.cfgSheet;
+  var dsSheet = sheets.dsSheet;
+  var hpSheet = sheets.hpSheet;
+
+  // 1. Toàn bộ Năm học - Học kỳ
+  var terms = [];
+  if (cfgSheet.getLastRow() > 1) {
+    var cfgVals = cfgSheet.getRange(2, 1, cfgSheet.getLastRow() - 1, 4).getDisplayValues();
+    cfgVals.forEach(function(r) {
+      if (!r[0] || !r[1]) return;
+      terms.push({
+        namHoc: r[0],
+        hocKy: r[1],
+        soThang: Number(r[2]) || 4,
+        isDefault: String(r[3]).toUpperCase() === "TRUE"
+      });
+    });
+  }
+
+  // 2. Toàn bộ Học sinh gốc
+  var students = [];
+  if (dsSheet.getLastRow() > 1) {
+    var dsVals = dsSheet.getRange(2, 1, dsSheet.getLastRow() - 1, 8).getDisplayValues();
+    dsVals.forEach(function(r) {
+      if (!r[0]) return;
+      students.push({
+        maHS: r[0],
+        hoTen: r[1],
+        khoi: r[2],
+        hocPhiChuan: Number(String(r[3]).replace(/[^\d]/g, "")) || 400000,
+        trangThai: r[4] || "Đang học",
+        kyBatDau: r[5] || "",
+        kyNghi: r[6] || "",
+        ghiChu: r[7] || ""
+      });
+    });
+  }
+
+  // 3. Toàn bộ dữ liệu ThuHocPhi của mọi năm học, học kỳ, tháng
+  var allRecords = [];
+  if (hpSheet.getLastRow() > 1) {
+    var hpVals = hpSheet.getRange(2, 1, hpSheet.getLastRow() - 1, 21).getDisplayValues();
+    hpVals.forEach(function(r) {
+      if (!r[0] || !r[1] || !r[3]) return;
+      allRecords.push({
+        namHoc: r[0],
+        hocKy: r[1],
+        thangThu: Number(r[2]) || 1,
+        maHS: r[3],
+        hoTen: r[4],
+        khoi: r[5],
+        buoi: [r[6], r[7], r[8], r[9], r[10], r[11], r[12], r[13]],
+        soBuoi: Number(r[14]) || 0,
+        phaiDong: Number(String(r[15]).replace(/[^\d]/g, "")) || 0,
+        daDong: Number(String(r[16]).replace(/[^\d]/g, "")) || 0,
+        conNo: Number(String(r[17]).replace(/[^\d]/g, "")) || 0,
+        trangThai: r[18] || "Chưa đóng",
+        ngayDong: r[19] || "",
+        ghiChu: r[20] || ""
+      });
+    });
+  }
+
+  return {
+    terms: terms,
+    students: students,
+    allRecords: allRecords
+  };
+}
+
+// Đồng bộ học sinh và trả kèm danh sách vừa thêm để web cập nhật RAM ngay
+function initMonthTuition(namHoc, hocKy, thangThu) {
+  var tNum = Number(thangThu) || 1;
+  var sheets = ensureTuitionSheets();
+  var dsSheet = sheets.dsSheet;
+  var hpSheet = sheets.hpSheet;
+
+  var existingMap = {};
+  var prevMonthStudents = [];
+  var prevMonth = tNum - 1;
+
+  if (hpSheet.getLastRow() > 1) {
+    var hpVals = hpSheet.getRange(2, 1, hpSheet.getLastRow() - 1, 21).getDisplayValues();
+    hpVals.forEach(function(r) {
+      if (r[0] === namHoc && r[1] === hocKy) {
+        var rowMonth = Number(r[2]);
+        if (rowMonth === tNum) {
+          existingMap[r[3]] = true;
+        } else if (prevMonth >= 1 && rowMonth === prevMonth) {
+          prevMonthStudents.push({
+            maHS: r[3],
+            hoTen: r[4],
+            khoi: r[5],
+            phaiDong: Number(String(r[15]).replace(/[^\d]/g, "")) || 400000
+          });
+        }
+      }
+    });
+  }
+
+  var newRows = [];
+  var addedRecords = [];
+  var sourceMsg = "";
+
+  function pushRow(maHS, hoTen, khoi, phaiDong) {
+    var st = phaiDong === 0 ? "Miễn phí" : "Chưa đóng";
+    newRows.push([
+      namHoc, hocKy, tNum, maHS, hoTen, khoi,
+      "", "", "", "", "", "", "", "",
+      0, phaiDong, 0, phaiDong, st, "", ""
+    ]);
+    addedRecords.push({
+      namHoc: namHoc, hocKy: hocKy, thangThu: tNum,
+      maHS: maHS, hoTen: hoTen, khoi: khoi,
+      buoi: ["", "", "", "", "", "", "", ""],
+      soBuoi: 0, phaiDong: phaiDong, daDong: 0, conNo: phaiDong,
+      trangThai: st, ngayDong: "", ghiChu: ""
+    });
+  }
+
+  if (prevMonth >= 1 && prevMonthStudents.length > 0) {
+    sourceMsg = "từ Tháng số " + ("0" + prevMonth).slice(-2);
+    prevMonthStudents.forEach(function(s) {
+      if (s.maHS && !existingMap[s.maHS]) {
+        pushRow(s.maHS, s.hoTen, s.khoi, s.phaiDong);
+      }
+    });
+  } else {
+    sourceMsg = "từ Danh sách học sinh gốc";
+    if (dsSheet.getLastRow() > 1) {
+      var dsVals = dsSheet.getRange(2, 1, dsSheet.getLastRow() - 1, 8).getDisplayValues();
+      dsVals.forEach(function(r) {
+        var maHS = r[0];
+        var hoTen = r[1];
+        var khoi = r[2];
+        var hocPhi = Number(String(r[3]).replace(/[^\d]/g, "")) || 400000;
+        var trangThai = r[4] || "Đang học";
+        if (maHS && trangThai === "Đang học" && !existingMap[maHS]) {
+          pushRow(maHS, hoTen, khoi, hocPhi);
+        }
+      });
+    }
+  }
+
+  if (newRows.length > 0) {
+    var startRow = hpSheet.getLastRow() + 1;
+    hpSheet.getRange(startRow, 7, newRows.length, 8).setNumberFormat("@");
+    hpSheet.getRange(startRow, 1, newRows.length, 21).setValues(newRows);
+  }
+
+  return {
+    success: true,
+    added: newRows.length,
+    addedRecords: addedRecords,
+    message: "Đã đồng bộ " + newRows.length + " học sinh " + sourceMsg + " sang Tháng số " + ("0" + tNum).slice(-2)
+  };
+}
+
+// Thêm học sinh mới và trả kèm object để web cập nhật RAM ngay
+function addStudent(p) {
+  var sheets = ensureTuitionSheets();
+  var dsSheet = sheets.dsSheet;
+  var hpSheet = sheets.hpSheet;
+
+  var nextNum = dsSheet.getLastRow();
+  var maHS = "HS" + ("000" + nextNum).slice(-3);
+  var hocPhi = Number(p.hocPhiChuan) || 400000;
+  var kyLabel = (p.namHoc && p.hocKy) ? (p.namHoc + " - " + p.hocKy + " - T" + ("0" + (p.thangThu || 1)).slice(-2)) : "";
+  var ghiChu = p.ghiChu || "";
+
+  dsSheet.appendRow([maHS, p.hoTen, p.khoi, hocPhi, "Đang học", kyLabel, "", ghiChu]);
+
+  var studentObj = {
+    maHS: maHS,
+    hoTen: p.hoTen,
+    khoi: p.khoi,
+    hocPhiChuan: hocPhi,
+    trangThai: "Đang học",
+    kyBatDau: kyLabel,
+    kyNghi: "",
+    ghiChu: ghiChu
+  };
+
+  var recordObj = null;
+  if (p.addToCurrentMonth && p.namHoc && p.hocKy) {
+    var tNum = Number(p.thangThu) || 1;
+    var phaiDongThangNay = (p.phaiDongThangNay !== undefined && p.phaiDongThangNay !== "") ? Number(p.phaiDongThangNay) : hocPhi;
+    var st = phaiDongThangNay === 0 ? "Miễn phí" : "Chưa đóng";
+    var newRowIdx = hpSheet.getLastRow() + 1;
+    hpSheet.getRange(newRowIdx, 7, 1, 8).setNumberFormat("@");
+    hpSheet.getRange(newRowIdx, 1, 1, 21).setValues([[
+      p.namHoc, p.hocKy, tNum, maHS, p.hoTen, p.khoi,
+      "", "", "", "", "", "", "", "",
+      0, phaiDongThangNay, 0, phaiDongThangNay, st, "", ghiChu
+    ]]);
+
+    recordObj = {
+      namHoc: p.namHoc, hocKy: p.hocKy, thangThu: tNum,
+      maHS: maHS, hoTen: p.hoTen, khoi: p.khoi,
+      buoi: ["", "", "", "", "", "", "", ""],
+      soBuoi: 0, phaiDong: phaiDongThangNay, daDong: 0, conNo: phaiDongThangNay,
+      trangThai: st, ngayDong: "", ghiChu: ghiChu
+    };
+  }
+
+  return {
+    success: true,
+    maHS: maHS,
+    student: studentObj,
+    record: recordObj,
+    message: "Đã thêm " + p.hoTen + " (" + maHS + ")"
+  };
+}
+
+// Thêm học sinh từ DS gốc vào tháng hiện tại và trả kèm records vừa thêm
+function addExistingStudentsToMonth(p) {
+  var namHoc = p.namHoc;
+  var hocKy = p.hocKy;
+  var tNum = Number(p.thangThu) || 1;
+  var maHSList = p.maHSList || [];
+  var reactivateMaster = p.reactivateMaster !== false;
+
+  if (!namHoc || !hocKy || maHSList.length === 0) {
+    return { error: "Thiếu thông tin kỳ học hoặc chưa chọn học sinh." };
+  }
+
+  var sheets = ensureTuitionSheets();
+  var dsSheet = sheets.dsSheet;
+  var hpSheet = sheets.hpSheet;
+
+  var existingMap = {};
+  if (hpSheet.getLastRow() > 1) {
+    var hpVals = hpSheet.getRange(2, 1, hpSheet.getLastRow() - 1, 4).getDisplayValues();
+    hpVals.forEach(function(r) {
+      if (r[0] === namHoc && r[1] === hocKy && Number(r[2]) === tNum) {
+        existingMap[r[3]] = true;
+      }
+    });
+  }
+
+  var selectedMap = {};
+  maHSList.forEach(function(id) { selectedMap[id] = true; });
+
+  var newRows = [];
+  var addedRecords = [];
+  var reactivatedIds = [];
+
+  if (dsSheet.getLastRow() > 1) {
+    var dsLastRow = dsSheet.getLastRow();
+    var dsVals = dsSheet.getRange(2, 1, dsLastRow - 1, 8).getDisplayValues();
+
+    for (var i = 0; i < dsVals.length; i++) {
+      var maHS = dsVals[i][0];
+      if (!selectedMap[maHS]) continue;
+
+      var hoTen = dsVals[i][1];
+      var khoi = dsVals[i][2];
+      var hocPhi = Number(String(dsVals[i][3]).replace(/[^\d]/g, "")) || 400000;
+      var trangThai = dsVals[i][4] || "Đang học";
+      var ghiChu = dsVals[i][7] || "";
+
+      if (reactivateMaster && trangThai === "Đã nghỉ") {
+        dsSheet.getRange(i + 2, 5).setValue("Đang học");
+        dsSheet.getRange(i + 2, 7).setValue("");
+        reactivatedIds.push(maHS);
+      }
+
+      if (!existingMap[maHS]) {
+        var st = hocPhi === 0 ? "Miễn phí" : "Chưa đóng";
+        newRows.push([
+          namHoc, hocKy, tNum, maHS, hoTen, khoi,
+          "", "", "", "", "", "", "", "",
+          0, hocPhi, 0, hocPhi, st, "", ghiChu
+        ]);
+        addedRecords.push({
+          namHoc: namHoc, hocKy: hocKy, thangThu: tNum,
+          maHS: maHS, hoTen: hoTen, khoi: khoi,
+          buoi: ["", "", "", "", "", "", "", ""],
+          soBuoi: 0, phaiDong: hocPhi, daDong: 0, conNo: hocPhi,
+          trangThai: st, ngayDong: "", ghiChu: ghiChu
+        });
+      }
+    }
+  }
+
+  if (newRows.length > 0) {
+    var startRow = hpSheet.getLastRow() + 1;
+    hpSheet.getRange(startRow, 7, newRows.length, 8).setNumberFormat("@");
+    hpSheet.getRange(startRow, 1, newRows.length, 21).setValues(newRows);
+  }
+
+  return {
+    success: true,
+    added: newRows.length,
+    addedRecords: addedRecords,
+    reactivatedIds: reactivatedIds,
+    message: "Đã thêm " + newRows.length + " học sinh từ DS gốc vào Tháng số " + ("0" + tNum).slice(-2)
+  };
+}
