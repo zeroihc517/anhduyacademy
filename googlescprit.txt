@@ -81,6 +81,8 @@ function doPost(e) {
       result = updateStudentMaster(payload);
     } else if (action === "removeTuitionRow") {
       result = removeTuitionRow(payload.namHoc, payload.hocKy, payload.thangThu, payload.maHS);
+    } else if (action === "promoteGrades") {
+      result = promoteGrades(payload);
     } else {
       return ContentService.createTextOutput("Lỗi: Action không hợp lệ.").setMimeType(ContentService.MimeType.TEXT);
     }
@@ -755,5 +757,62 @@ function addExistingStudentsToMonth(p) {
     addedRecords: addedRecords,
     reactivatedIds: reactivatedIds,
     message: "Đã thêm " + newRows.length + " học sinh từ DS gốc vào Tháng số " + ("0" + tNum).slice(-2)
+  };
+}
+
+// Tăng lớp cho năm học mới (chỉ áp dụng cho HS đang "Đang học")
+function promoteGrades(p) {
+  var sheets = ensureTuitionSheets();
+  var dsSheet = sheets.dsSheet;
+  var lastRow = dsSheet.getLastRow();
+  if (lastRow <= 1) return { error: "Danh sách học sinh gốc đang trống." };
+
+  var vals = dsSheet.getRange(2, 1, lastRow - 1, 8).getDisplayValues();
+  var c10 = 0, c11 = 0, c12 = 0;
+  var gradLabel = (p && p.gradLabel) ? p.gradLabel : "Tốt nghiệp THPT";
+
+  for (var i = 0; i < vals.length; i++) {
+    var maHS = vals[i][0];
+    var khoi = String(vals[i][2] || "").trim();
+    var trangThai = String(vals[i][4] || "Đang học").trim();
+
+    if (!maHS || trangThai !== "Đang học") continue;
+
+    if (khoi === "Khối 10") {
+      vals[i][2] = "Khối 11";
+      c10++;
+    } else if (khoi === "Khối 11") {
+      vals[i][2] = "Khối 12";
+      c11++;
+    } else if (khoi === "Khối 12") {
+      vals[i][2] = "Sinh viên";
+      vals[i][4] = "Đã nghỉ"; // Tự động chuyển sang Đã nghỉ để không đồng bộ vào tháng mới
+      vals[i][6] = gradLabel;
+      c12++;
+    }
+  }
+
+  dsSheet.getRange(2, 1, vals.length, 8).setValues(vals);
+
+  // Trả về danh sách mới để web cập nhật RAM tức thì
+  var updatedStudents = [];
+  vals.forEach(function(r) {
+    if (!r[0]) return;
+    updatedStudents.push({
+      maHS: r[0],
+      hoTen: r[1],
+      khoi: r[2],
+      hocPhiChuan: Number(String(r[3]).replace(/[^\d]/g, "")) || 400000,
+      trangThai: r[4] || "Đang học",
+      kyBatDau: r[5] || "",
+      kyNghi: r[6] || "",
+      ghiChu: r[7] || ""
+    });
+  });
+
+  return {
+    success: true,
+    students: updatedStudents,
+    message: "Đã tăng lớp xong! (10→11: " + c10 + " HS | 11→12: " + c11 + " HS | 12→Sinh viên: " + c12 + " HS)"
   };
 }

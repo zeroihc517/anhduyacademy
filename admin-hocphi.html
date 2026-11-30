@@ -310,17 +310,18 @@
     </div>
   </div>
 
-  <!-- TAB 2: DANH SÁCH HỌC SINH GỐC -->
+ <!-- TAB 2: DANH SÁCH HỌC SINH GỐC -->
   <div id="tabMaster" class="d-none">
     <div class="panel-card">
       <div class="p-3 border-bottom d-flex flex-wrap gap-2 justify-content-between align-items-center bg-white">
         <div class="d-flex flex-wrap gap-2">
           <input type="text" id="searchMaster" class="form-control form-control-sm" style="width: 250px;" placeholder="Tìm học sinh gốc..." oninput="renderMasterTable()">
-          <select id="filterMasterKhoi" class="form-select form-select-sm" style="width: 135px;" onchange="renderMasterTable()">
+          <select id="filterMasterKhoi" class="form-select form-select-sm" style="width: 145px;" onchange="renderMasterTable()">
             <option value="">Tất cả khối</option>
             <option value="Khối 10">Khối 10</option>
             <option value="Khối 11">Khối 11</option>
             <option value="Khối 12">Khối 12</option>
+            <option value="Sinh viên">Sinh viên</option>
           </select>
           <select id="filterMasterStatus" class="form-select form-select-sm" style="width: 150px;" onchange="renderMasterTable()">
             <option value="">Tất cả trạng thái</option>
@@ -328,6 +329,10 @@
             <option value="Đã nghỉ">Đã nghỉ</option>
           </select>
         </div>
+        <button class="btn btn-sm text-white fw-semibold" style="background: var(--primary);" onclick="promoteGrades()">
+          <i class="fa-solid fa-graduation-cap me-1"></i>Tăng lớp năm mới
+        </button>
+      </div>
         <span class="small text-muted">Danh sách dùng cho Tháng số 01 hoặc khi thêm/cho nghỉ học sinh.</span>
       </div>
       <div class="table-responsive">
@@ -617,7 +622,7 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
 <script>
-  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwXrm0DNz23KNOyx-9geUzv6pfpumtueoiXSmnnARQNusJqKg7KsHvzo86Kt6ImVF8OpQ/exec';
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzgnThAxnpitCc4yI-LaxxSf7LmUhYzZcRObrqMYy7UtGPn5UGOcXMYU3P-Ka6_woLT8A/exec';
 
   // === DỮ LIỆU LƯU RAM (CHỈ TẢI 1 LẦN DUY NHẤT) ===
   let termsList = [];
@@ -1675,6 +1680,29 @@
         .then(() => showToast('Đã copy ảnh 4K! Bạn có thể Ctrl+V gửi thẳng qua Zalo.'))
         .catch(() => showToast('Không thể copy ảnh, hãy dùng nút Tải ảnh 4K!', 'error'));
     }, 'image/png', 1.0);
+  }
+// === TĂNG LỚP NĂM HỌC MỚI (10->11, 11->12, 12->SINH VIÊN) ===
+  function promoteGrades() {
+    const msg =
+      'Xác nhận TĂNG LỚP cho toàn bộ học sinh ĐANG HỌC trong Danh sách gốc?\n\n' +
+      '• Khối 10  →  Khối 11\n' +
+      '• Khối 11  →  Khối 12\n' +
+      '• Khối 12  →  Sinh viên (tự chuyển sang "Đã nghỉ")\n\n' +
+      'Lưu ý: Thao tác này chỉ nên bấm 1 lần khi sang năm học mới!';
+    if (!confirm(msg)) return;
+
+    showLoader('Đang tăng lớp năm học mới...', 'Cập nhật Khối 10→11, 11→12, 12→Sinh viên');
+    postGAS({
+      action: 'promoteGrades',
+      gradLabel: currentNamHoc ? `Tốt nghiệp (${currentNamHoc})` : 'Tốt nghiệp THPT'
+    }, function(res) {
+      if (Array.isArray(res.students)) {
+        masterStudents = res.students;
+      }
+      renderMasterTable();
+      renderTuitionTable();
+      showToast(res.message);
+    }, hideLoader);
   }
 </script>
 </body>
