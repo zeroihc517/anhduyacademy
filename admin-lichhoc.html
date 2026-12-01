@@ -115,20 +115,37 @@
     .badge-k11 { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
     .badge-k12 { background: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff; }
 
-    /* === SƠ ĐỒ LỚP HỌC === */
+   /* === SƠ ĐỒ LỚP HỌC === */
     .board-banner {
       background: linear-gradient(135deg, #0f4c81, #1b6ca8);
       color: #fff; border-radius: 12px; padding: 12px 20px;
       text-align: center; font-weight: 700; letter-spacing: 0.8px;
       box-shadow: 0 6px 14px rgba(15, 76, 129, 0.18);
-      margin-bottom: 18px;
+      margin-top: 24px;
     }
-    .seat-grid {
-      display: grid; gap: 10px;
+    .classroom-layout {
+      display: flex; flex-direction: column; gap: 22px; /* Khoảng cách lối đi giữa các hàng bàn */
+    }
+    .desk-row {
+      display: grid; gap: 28px; /* Khoảng cách lối đi giữa các dãy bàn */
+      align-items: stretch;
+    }
+    .desk-unit {
+      background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px;
+      padding: 8px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .desk-label {
+      font-size: 10.5px; font-weight: 700; color: #64748b;
+      text-transform: uppercase; letter-spacing: 0.5px;
+      margin-bottom: 6px; padding: 0 4px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .desk-seats {
+      display: grid; gap: 6px;
     }
     .seat-box {
-      background: #fff; border: 1.5px dashed #cbd5e1; border-radius: 12px;
-      padding: 10px 8px; min-height: 76px; cursor: pointer;
+      background: #fff; border: 1.5px dashed #cbd5e1; border-radius: 10px;
+      padding: 8px 6px; min-height: 70px; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       text-align: center; transition: 0.15s; position: relative;
     }
@@ -143,19 +160,19 @@
       background: var(--primary-soft) !important;
     }
     .seat-code {
-      position: absolute; top: 5px; left: 7px;
-      font-size: 10px; font-weight: 700; color: #94a3b8;
+      position: absolute; top: 4px; left: 6px;
+      font-size: 9.5px; font-weight: 700; color: #94a3b8;
     }
     .seat-remove {
-      position: absolute; top: 4px; right: 5px;
+      position: absolute; top: 3px; right: 4px;
       width: 18px; height: 18px; border-radius: 50%; border: 0;
       background: rgba(239, 68, 68, 0.12); color: #dc2626;
       font-size: 10px; display: flex; align-items: center; justify-content: center;
       opacity: 0; transition: 0.15s;
     }
     .seat-box.occupied:hover .seat-remove { opacity: 1; }
-    .seat-name { font-weight: 700; font-size: 13px; color: #0f172a; line-height: 1.2; margin-top: 6px; }
-    .seat-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
+    .seat-name { font-weight: 700; font-size: 12.5px; color: #0f172a; line-height: 1.2; margin-top: 6px; word-break: break-word; }
+    .seat-sub { font-size: 10.5px; color: #64748b; margin-top: 2px; }
 
     .unseated-item {
       border: 1px solid var(--border); background: #fff; border-radius: 10px;
@@ -168,36 +185,59 @@
       box-shadow: 0 0 0 2px rgba(15, 76, 129, 0.18);
     }
 
-    /* === TKB GIÁO VIÊN === */
+   /* === TKB GIÁO VIÊN === */
     .tkb-table th {
       text-align: center; background: #0f4c81 !important; color: #fff !important;
       font-size: 12.5px !important; padding: 13px 10px !important;
     }
     .tkb-time-col {
       background: #f8fafc; font-weight: 800; color: var(--primary);
-      white-space: nowrap; width: 135px; text-align: center;
+      white-space: nowrap; width: 132px; text-align: center; vertical-align: middle !important;
+      border: 1px solid #e2e8f0 !important;
     }
+    .tkb-session-badge {
+      display: inline-block; font-size: 10.5px; font-weight: 800;
+      padding: 2px 9px; border-radius: 999px; letter-spacing: 0.4px;
+      text-transform: uppercase; margin-bottom: 4px;
+    }
+    .tkb-session-sang { background: #fef3c7; color: #b45309; }
+    .tkb-session-chieu { background: #e0f2fe; color: #0369a1; }
+    .tkb-session-toi { background: #e0e7ff; color: #3730a3; }
+    .tkb-shift-name { font-size: 13.5px; font-weight: 800; color: #0f172a; }
+    .tkb-shift-hint { font-size: 10.5px; font-weight: 500; color: #64748b; margin-top: 2px; }
+
     .tkb-cell {
-      min-width: 145px; height: 88px; padding: 8px !important;
-      cursor: pointer; transition: 0.15s; vertical-align: middle !important;
+      min-width: 165px; height: 92px; padding: 7px !important;
+      cursor: pointer; transition: 0.15s; vertical-align: top !important;
       border: 1px solid #e2e8f0 !important;
     }
     .tkb-cell:hover { background: #f1f5f9 !important; }
+    .tkb-cell-empty {
+      vertical-align: middle !important; text-align: center; color: #94a3b8;
+    }
+    .tkb-card-stack {
+      display: flex; flex-direction: column; gap: 6px;
+    }
     .tkb-card {
-      border-radius: 10px; padding: 8px 10px; height: 100%;
-      display: flex; flex-direction: column; justify-content: space-between;
+      border-radius: 9px; padding: 8px 10px;
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px;
       border-left: 4px solid var(--primary); background: #f8fafc;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     .tkb-card.g-10 { background: #eff6ff; border-left-color: #0284c7; color: #0c4a6e; }
     .tkb-card.g-11 { background: #ecfdf5; border-left-color: #10b981; color: #065f46; }
     .tkb-card.g-12 { background: #faf5ff; border-left-color: #9333ea; color: #581c87; }
     .tkb-card.g-chuyen { background: #fffbeb; border-left-color: #d97706; color: #78350f; }
-    .tkb-title { font-weight: 700; font-size: 12.5px; line-height: 1.3; }
+    .tkb-time-tag {
+      font-size: 12px; font-weight: 800; color: #dc2626;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .tkb-title { font-weight: 700; font-size: 12.5px; line-height: 1.25; }
     .tkb-count-badge {
       display: inline-flex; align-items: center; gap: 4px;
       font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-      background: rgba(255,255,255,0.85); color: #334155; border: 1px solid rgba(15,23,42,0.08);
-      margin-top: 6px; width: fit-content;
+      background: rgba(255,255,255,0.92); color: #334155; border: 1px solid rgba(15,23,42,0.1);
+      margin-top: 2px; width: fit-content; transition: 0.15s;
     }
     .tkb-count-badge:hover { background: var(--primary); color: #fff; }
 
@@ -232,9 +272,7 @@
     <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="openBulkAssignModal()">
       <i class="fa-solid fa-layer-group me-1"></i>Gán ca hàng loạt
     </button>
-    <button class="btn btn-sm text-white fw-semibold" style="background: var(--emerald);" onclick="openImportNoticeModal()">
-      <i class="fa-solid fa-file-import me-1"></i>Đồng bộ Sheet cũ
-    </button>
+
   </div>
 </header>
 
@@ -353,21 +391,23 @@
         </div>
 
         <div class="d-flex flex-wrap align-items-center gap-2">
-          <span class="small fw-bold text-muted">Kích thước phòng:</span>
-          <select id="seatRows" class="form-select form-select-sm" style="width: 92px;" onchange="onChangeRoomSize()">
+          <span class="small fw-bold text-muted">Bố cục:</span>
+          <select id="seatRows" class="form-select form-select-sm" style="width: 96px;" onchange="onChangeRoomSize()">
+            <option value="2">2 hàng</option>
             <option value="3">3 hàng</option>
             <option value="4" selected>4 hàng</option>
             <option value="5">5 hàng</option>
             <option value="6">6 hàng</option>
-            <option value="7">7 hàng</option>
           </select>
           <span class="text-muted">×</span>
           <select id="seatCols" class="form-select form-select-sm" style="width: 92px;" onchange="onChangeRoomSize()">
-            <option value="4">4 cột</option>
-            <option value="5">5 cột</option>
-            <option value="6" selected>6 cột</option>
-            <option value="7">7 cột</option>
-            <option value="8">8 cột</option>
+            <option value="2">2 dãy</option>
+            <option value="3" selected>3 dãy</option>
+            <option value="4">4 dãy</option>
+          </select>
+          <select id="seatPerDesk" class="form-select form-select-sm" style="width: 112px;" onchange="onChangeRoomSize()">
+            <option value="2" selected>2 bạn / bàn</option>
+            <option value="3">3 bạn / bàn</option>
           </select>
           <button class="btn btn-sm btn-outline-secondary fw-semibold" onclick="autoFillSeats()" title="Tự xếp học sinh chưa có chỗ vào các ghế trống">
             <i class="fa-solid fa-wand-magic-sparkles me-1"></i>Tự xếp chỗ
@@ -394,13 +434,13 @@
         </div>
       </div>
 
-      <!-- Cột phải: Sơ đồ chỗ ngồi trực quan -->
+     <!-- Cột phải: Sơ đồ chỗ ngồi trực quan -->
       <div class="col-lg-9">
         <div class="panel-card p-3 p-md-4">
+          <div id="seatGridContainer" class="classroom-layout"></div>
           <div class="board-banner">
-            <i class="fa-solid fa-chalkboard-user me-2"></i>BẢNG VIẾT & BÀN GIÁO VIÊN — <span id="seatingHeaderTitle">THỨ 2</span>
+            <i class="fa-solid fa-chalkboard-user me-2"></i>BÀN GIÁO VIÊN & BẢNG VIẾT (HƯỚNG NHÌN LÊN LỚP) — <span id="seatingHeaderTitle">THỨ 2</span>
           </div>
-          <div id="seatGridContainer" class="seat-grid"></div>
         </div>
       </div>
     </div>
@@ -614,41 +654,58 @@
   </div>
 </div>
 
-<!-- MODAL SỬA Ô TKB GIÁO VIÊN -->
+<!-- MODAL SỬA Ô TKB GIÁO VIÊN (HỖ TRỢ NHIỀU LỚP TRONG 1 CA) -->
 <div class="modal fade" id="editTkbCellModal" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
     <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
       <div class="modal-header text-white" style="background: var(--primary);">
-        <h6 class="modal-title fw-bold" id="tkbCellModalTitle">Cập nhật ca dạy</h6>
+        <div>
+          <h6 class="modal-title fw-bold mb-0" id="tkbCellModalTitle">Cập nhật ca dạy</h6>
+          <small class="opacity-75">Một ca có thể thêm nhiều lớp với khung giờ dạy khác nhau</small>
+        </div>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
         <input type="hidden" id="tkbEditRowIdx">
         <input type="hidden" id="tkbEditDayKey">
-        <label class="form-label fw-semibold small">Tên lớp / Ca dạy</label>
-        <input type="text" id="tkbCellInput" class="form-control mb-3" placeholder="VD: Lớp 10 - Ca 1, Lớp 10 - Chuyên...">
-        <div class="d-flex flex-wrap gap-1">
-          <button type="button" class="btn btn-sm btn-outline-primary" onclick="$('#tkbCellInput').val('Lớp 10 - Ca 1')">Lớp 10 - Ca 1</button>
-          <button type="button" class="btn btn-sm btn-outline-primary" onclick="$('#tkbCellInput').val('Lớp 10 - Ca 2')">Lớp 10 - Ca 2</button>
-          <button type="button" class="btn btn-sm btn-outline-warning text-dark" onclick="$('#tkbCellInput').val('Lớp 10 - Chuyên')">Lớp 10 - Chuyên</button>
-          <button type="button" class="btn btn-sm btn-outline-success" onclick="$('#tkbCellInput').val('Lớp 11 - Ca 1')">Lớp 11 - Ca 1</button>
-          <button type="button" class="btn btn-sm btn-outline-success" onclick="$('#tkbCellInput').val('Lớp 11 - Ca 2')">Lớp 11 - Ca 2</button>
-          <button type="button" class="btn btn-sm btn-outline-secondary" onclick="$('#tkbCellInput').val('Lớp 12 - Ca 1')">Lớp 12 - Ca 1</button>
-          <button type="button" class="btn btn-sm btn-outline-secondary" onclick="$('#tkbCellInput').val('Lớp 12 - Ca 2')">Lớp 12 - Ca 2</button>
-          <button type="button" class="btn btn-sm btn-outline-secondary" onclick="$('#tkbCellInput').val('Lớp 12 - Đạt Thanh')">Lớp 12 - Đạt Thanh</button>
+
+        <div id="tkbClassRowsContainer" class="d-flex flex-column gap-2 mb-3"></div>
+
+        <button type="button" class="btn btn-sm btn-outline-primary fw-semibold mb-3" onclick="addTkbClassRow('', '')">
+          <i class="fa-solid fa-plus me-1"></i>Thêm lớp vào ca này
+        </button>
+
+        <div class="border-top pt-2">
+          <div class="small text-muted fw-semibold mb-1">Thêm nhanh lớp mẫu:</div>
+          <div class="d-flex flex-wrap gap-1">
+            <button type="button" class="btn btn-sm btn-outline-primary" onclick="quickAddTkbPreset('Lớp 10 - Ca 1')">+ Lớp 10 - Ca 1</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" onclick="quickAddTkbPreset('Lớp 10 - Ca 2')">+ Lớp 10 - Ca 2</button>
+            <button type="button" class="btn btn-sm btn-outline-warning text-dark" onclick="quickAddTkbPreset('Lớp 10 - Chuyên')">+ Lớp 10 - Chuyên</button>
+            <button type="button" class="btn btn-sm btn-outline-success" onclick="quickAddTkbPreset('Lớp 11 - Ca 1')">+ Lớp 11 - Ca 1</button>
+            <button type="button" class="btn btn-sm btn-outline-success" onclick="quickAddTkbPreset('Lớp 11 - Ca 2')">+ Lớp 11 - Ca 2</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="quickAddTkbPreset('Lớp 12 - Ca 1')">+ Lớp 12 - Ca 1</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="quickAddTkbPreset('Lớp 12 - Ca 2')">+ Lớp 12 - Ca 2</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="quickAddTkbPreset('Lớp 12 - Đạt Thanh')">+ Lớp 12 - Đạt Thanh</button>
+          </div>
         </div>
+
+        <datalist id="tkbTimeSuggestions">
+          <option value="7h30 - 9h00"><option value="9h00 - 10h30">
+          <option value="13h30 - 15h00"><option value="15h00 - 16h30">
+          <option value="17h00 - 18h30"><option value="17h30 - 19h00">
+          <option value="18h30 - 20h00"><option value="19h00 - 20h30">
+        </datalist>
       </div>
       <div class="modal-footer border-0 d-flex justify-content-between">
-        <button class="btn btn-sm btn-outline-danger" onclick="$('#tkbCellInput').val(''); applyEditTkbCell();">Xóa ca này</button>
+        <button class="btn btn-sm btn-outline-danger" onclick="clearAllTkbCellClasses()">Xóa hết ô này</button>
         <div class="d-flex gap-2">
           <button class="btn btn-light border" data-bs-dismiss="modal">Hủy</button>
-          <button class="btn text-white fw-bold" style="background: var(--primary);" onclick="applyEditTkbCell()">Áp dụng</button>
+          <button class="btn text-white fw-bold px-4" style="background: var(--primary);" onclick="applyEditTkbCell()">Áp dụng</button>
         </div>
       </div>
     </div>
   </div>
 </div>
-
 <!-- MODAL THÊM KHUNG GIỜ TKB -->
 <div class="modal fade" id="addTimeSlotModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered modal-sm">
@@ -753,12 +810,12 @@
   ];
 
   const DEFAULT_TKB_SLOTS = [
-    { khungGio: '7h30 - 9h00',  T2:'', T3:'', T4:'', T5:'', T6:'', T7:'', CN:'' },
-    { khungGio: '9h00 - 10h30', T2:'', T3:'', T4:'', T5:'', T6:'', T7:'', CN:'' },
-    { khungGio: '13h30 - 15h00',T2:'', T3:'', T4:'', T5:'', T6:'', T7:'Lớp 10 - Chuyên', CN:'Lớp 10 - Chuyên' },
-    { khungGio: '15h00 - 16h30',T2:'', T3:'', T4:'', T5:'', T6:'', T7:'Lớp 11 - Ca 1', CN:'Lớp 11 - Ca 2' },
-    { khungGio: '17h30 - 19h00',T2:'Lớp 10 - Ca 1', T3:'Lớp 10 - Ca 1', T4:'Lớp 12 - Đạt Thanh', T5:'Lớp 12 - Ca 1', T6:'Lớp 12 - Ca 2', T7:'Lớp 12 - Ca 2', CN:'Lớp 10 - Ca 2' },
-    { khungGio: '19h00 - 20h30',T2:'Lớp 12 - Đạt Thanh', T3:'Lớp 10 - Ca 1', T4:'Lớp 11 - Ca 1', T5:'Lớp 12 - Ca 1', T6:'Lớp 11 - Ca 2', T7:'Lớp 10 - Ca 2', CN:'Lớp 10 - Ca 2' }
+    { khungGio: 'Sáng - Ca 1',  T2:'', T3:'', T4:'', T5:'', T6:'', T7:'', CN:'' },
+    { khungGio: 'Sáng - Ca 2',  T2:'', T3:'', T4:'', T5:'', T6:'', T7:'', CN:'' },
+    { khungGio: 'Chiều - Ca 1', T2:'', T3:'', T4:'', T5:'', T6:'', T7:'Lớp 10 - Chuyên | 13h30 - 15h00', CN:'Lớp 10 - Chuyên | 13h30 - 15h00' },
+    { khungGio: 'Chiều - Ca 2', T2:'', T3:'', T4:'', T5:'', T6:'', T7:'Lớp 11 - Ca 1 | 15h00 - 16h30', CN:'Lớp 11 - Ca 2 | 15h00 - 16h30' },
+    { khungGio: 'Tối - Ca 1',   T2:'Lớp 10 - Ca 1 | 17h30 - 19h00', T3:'Lớp 10 - Ca 1 | 17h30 - 19h00', T4:'Lớp 12 - Đạt Thanh | 17h00 - 18h30', T5:'Lớp 12 - Ca 1 | 17h30 - 19h00', T6:'Lớp 12 - Ca 2 | 17h30 - 19h00', T7:'Lớp 12 - Ca 2 | 17h30 - 19h00', CN:'Lớp 10 - Ca 2 | 17h30 - 19h00' },
+    { khungGio: 'Tối - Ca 2',   T2:'Lớp 12 - Đạt Thanh | 19h00 - 20h30', T3:'Lớp 10 - Ca 1 | 19h00 - 20h30', T4:'Lớp 11 - Ca 1 | 19h00 - 20h30', T5:'Lớp 12 - Ca 1 | 19h00 - 20h30', T6:'Lớp 11 - Ca 2 | 19h00 - 20h30', T7:'Lớp 10 - Ca 2 | 19h00 - 20h30', CN:'Lớp 10 - Ca 2 | 19h00 - 20h30' }
   ];
 
   // State
@@ -869,9 +926,7 @@
         });
 
         seatingMap = data.seatingMap || {};
-        tkbRows = (Array.isArray(data.tkb) && data.tkb.length > 0)
-          ? data.tkb
-          : JSON.parse(JSON.stringify(DEFAULT_TKB_SLOTS));
+       tkbRows = normalizeTkbRows(data.tkb);
 
         updateTopStats();
         renderClassTable();
@@ -1181,91 +1236,7 @@
     renderSeatingView();
   }
 
-  function getCurrentSeatingObj() {
-    if (!selectedShiftTime) return { rows: 4, cols: 6, seats: {} };
-    const key = `${selectedDayKey}|${selectedShiftTime}`;
-    if (!seatingMap[key]) {
-      seatingMap[key] = { rows: 4, cols: 6, seats: {} };
-    }
-    return seatingMap[key];
-  }
-
-  function renderSeatGridAndList() {
-    const dayObj = DAYS.find(d => d.key === selectedDayKey);
-    $('#seatingHeaderTitle').text(
-      `${(dayObj ? dayObj.label : selectedDayKey).toUpperCase()}` +
-      (selectedShiftTime ? ` • CA ${selectedShiftTime}` : ' • CHƯA CHỌN CA')
-    );
-
-    const studentsInShift = selectedShiftTime ? getStudentsForDayAndTime(selectedDayKey, selectedShiftTime) : [];
-    $('#shiftStudentBadge').text(`${studentsInShift.length} HS`);
-
-    const seatObj = getCurrentSeatingObj();
-    $('#seatRows').val(seatObj.rows || 4);
-    $('#seatCols').val(seatObj.cols || 6);
-
-    const seatedIds = new Set(Object.values(seatObj.seats || {}));
-
-    // Left panel: students in this shift
-    if (studentsInShift.length === 0) {
-      $('#unseatedList').html('<div class="text-center text-muted small py-4">Không có học sinh nào đăng ký ca này.</div>');
-    } else {
-      let listHtml = '';
-      studentsInShift.forEach(r => {
-        const isSeated = seatedIds.has(r.maHS);
-        const isPicked = pickedStudentForSeat === r.maHS;
-        listHtml += `
-          <div class="unseated-item ${isPicked ? 'active-pick' : ''} ${isSeated ? 'opacity-50' : ''}"
-            onclick="pickStudentForSeat('${r.maHS}')">
-            <div>
-              <div class="fw-bold small">${r.hoTen}</div>
-              <small class="text-muted" style="font-size:11px;">${r.khoi}${r.nhomLop ? ' • ' + r.nhomLop : ''}</small>
-            </div>
-            ${isSeated
-              ? '<span class="badge bg-success-subtle text-success" style="font-size:10px;">Đã xếp</span>'
-              : '<span class="badge bg-light text-primary border" style="font-size:10px;">Chọn</span>'}
-          </div>`;
-      });
-      $('#unseatedList').html(listHtml);
-    }
-
-    // Right panel: grid of seats
-    const rows = Number(seatObj.rows) || 4;
-    const cols = Number(seatObj.cols) || 6;
-    const rowLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    $('#seatGridContainer').css('grid-template-columns', `repeat(${cols}, minmax(0, 1fr))`);
-
-    let gridHtml = '';
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const sKey = `${r}_${c}`;
-        const seatLabel = `${rowLetters[r]}${c + 1}`;
-        const maHS = (seatObj.seats || {})[sKey];
-        const st = maHS ? scheduleMap[maHS] : null;
-        const isSelected = selectedSeatKeyForSwap === sKey;
-
-        if (st) {
-          gridHtml += `
-            <div class="seat-box occupied ${isSelected ? 'selected-seat' : ''}" onclick="onClickSeat('${sKey}')">
-              <span class="seat-code">${seatLabel}</span>
-              <button class="seat-remove" onclick="event.stopPropagation(); removeSeat('${sKey}')" title="Bỏ khỏi ghế">
-                <i class="fa-solid fa-xmark"></i>
-              </button>
-              <div class="seat-name">${st.hoTen}</div>
-              <div class="seat-sub">${st.khoi}</div>
-            </div>`;
-        } else {
-          gridHtml += `
-            <div class="seat-box ${isSelected ? 'selected-seat' : ''}" onclick="onClickSeat('${sKey}')">
-              <span class="seat-code">${seatLabel}</span>
-              <i class="fa-solid fa-plus text-muted opacity-25"></i>
-            </div>`;
-        }
-      }
-    }
-    $('#seatGridContainer').html(gridHtml);
-  }
-
+  
   function pickStudentForSeat(maHS) {
     selectedSeatKeyForSwap = null;
     pickedStudentForSeat = (pickedStudentForSeat === maHS) ? null : maHS;
@@ -1317,10 +1288,120 @@
     renderSeatGridAndList();
   }
 
+function getCurrentSeatingObj() {
+    if (!selectedShiftTime) return { rows: 4, cols: 3, seatsPerDesk: 2, seats: {} };
+    const key = `${selectedDayKey}|${selectedShiftTime}`;
+    if (!seatingMap[key]) {
+      seatingMap[key] = { rows: 4, cols: 3, seatsPerDesk: 2, seats: {} };
+    }
+    const obj = seatingMap[key];
+    if (!obj.seats) obj.seats = {};
+    if (!obj.seatsPerDesk) {
+      obj.seatsPerDesk = Number(obj.seats.__seatsPerDesk) || 2;
+    }
+    if (Number(obj.cols) > 4) obj.cols = 3; // Chuyển dữ liệu cũ sang mặc định 3 dãy
+    return obj;
+  }
+
+  function renderSeatGridAndList() {
+    const dayObj = DAYS.find(d => d.key === selectedDayKey);
+    $('#seatingHeaderTitle').text(
+      `${(dayObj ? dayObj.label : selectedDayKey).toUpperCase()}` +
+      (selectedShiftTime ? ` • CA ${selectedShiftTime}` : ' • CHƯA CHỌN CA')
+    );
+
+    const studentsInShift = selectedShiftTime ? getStudentsForDayAndTime(selectedDayKey, selectedShiftTime) : [];
+    $('#shiftStudentBadge').text(`${studentsInShift.length} HS`);
+
+    const seatObj = getCurrentSeatingObj();
+    const rows = Number(seatObj.rows) || 4;
+    const desks = Number(seatObj.cols) || 3; // Số dãy bàn
+    const perDesk = Number(seatObj.seatsPerDesk) || 2; // 2 hoặc 3 bạn/bàn
+
+    $('#seatRows').val(rows);
+    $('#seatCols').val(desks);
+    $('#seatPerDesk').val(perDesk);
+
+    const seatedIds = new Set(
+      Object.entries(seatObj.seats || {})
+        .filter(([k]) => !k.startsWith('__'))
+        .map(([, v]) => v)
+    );
+
+    // Cột trái: Danh sách HS ca này
+    if (studentsInShift.length === 0) {
+      $('#unseatedList').html('<div class="text-center text-muted small py-4">Không có học sinh nào đăng ký ca này.</div>');
+    } else {
+      let listHtml = '';
+      studentsInShift.forEach(r => {
+        const isSeated = seatedIds.has(r.maHS);
+        const isPicked = pickedStudentForSeat === r.maHS;
+        listHtml += `
+          <div class="unseated-item ${isPicked ? 'active-pick' : ''} ${isSeated ? 'opacity-50' : ''}"
+            onclick="pickStudentForSeat('${r.maHS}')">
+            <div>
+              <div class="fw-bold small">${r.hoTen}</div>
+              <small class="text-muted" style="font-size:11px;">${r.khoi}${r.nhomLop ? ' • ' + r.nhomLop : ''}</small>
+            </div>
+            ${isSeated
+              ? '<span class="badge bg-success-subtle text-success" style="font-size:10px;">Đã xếp</span>'
+              : '<span class="badge bg-light text-primary border" style="font-size:10px;">Chọn</span>'}
+          </div>`;
+      });
+      $('#unseatedList').html(listHtml);
+    }
+
+    // Cột phải: Render theo hướng GV ở dưới -> Hàng cuối ở trên, Hàng 1 (gần GV nhất) ở dưới cùng
+    let gridHtml = '';
+    for (let r = rows - 1; r >= 0; r--) {
+      gridHtml += `<div class="desk-row" style="grid-template-columns: repeat(${desks}, minmax(0, 1fr));">`;
+      for (let d = 0; d < desks; d++) {
+        gridHtml += `
+          <div class="desk-unit">
+            <div class="desk-label">
+              <span>Dãy ${d + 1} • Bàn ${r + 1}</span>
+              <span>${perDesk} chỗ</span>
+            </div>
+            <div class="desk-seats" style="grid-template-columns: repeat(${perDesk}, minmax(0, 1fr));">`;
+
+        for (let s = 0; s < perDesk; s++) {
+          const sKey = `${r}_${d}_${s}`;
+          const seatLabel = `D${d + 1}-B${r + 1}.${s + 1}`;
+          const maHS = (seatObj.seats || {})[sKey];
+          const st = maHS ? scheduleMap[maHS] : null;
+          const isSelected = selectedSeatKeyForSwap === sKey;
+
+          if (st) {
+            gridHtml += `
+              <div class="seat-box occupied ${isSelected ? 'selected-seat' : ''}" onclick="onClickSeat('${sKey}')">
+                <span class="seat-code">${s + 1}</span>
+                <button class="seat-remove" onclick="event.stopPropagation(); removeSeat('${sKey}')" title="Bỏ khỏi ghế">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="seat-name">${st.hoTen}</div>
+                <div class="seat-sub">${st.khoi}</div>
+              </div>`;
+          } else {
+            gridHtml += `
+              <div class="seat-box ${isSelected ? 'selected-seat' : ''}" onclick="onClickSeat('${sKey}')" title="${seatLabel}">
+                <span class="seat-code">${s + 1}</span>
+                <i class="fa-solid fa-plus text-muted opacity-25"></i>
+              </div>`;
+          }
+        }
+        gridHtml += `</div></div>`;
+      }
+      gridHtml += `</div>`;
+    }
+    $('#seatGridContainer').html(gridHtml);
+  }
+
   function onChangeRoomSize() {
     const seatObj = getCurrentSeatingObj();
     seatObj.rows = Number($('#seatRows').val()) || 4;
-    seatObj.cols = Number($('#seatCols').val()) || 6;
+    seatObj.cols = Number($('#seatCols').val()) || 3;
+    seatObj.seatsPerDesk = Number($('#seatPerDesk').val()) || 2;
+    seatObj.seats.__seatsPerDesk = seatObj.seatsPerDesk;
     renderSeatGridAndList();
   }
 
@@ -1328,18 +1409,29 @@
     if (!selectedShiftTime) return;
     const seatObj = getCurrentSeatingObj();
     if (!seatObj.seats) seatObj.seats = {};
-    const seatedIds = new Set(Object.values(seatObj.seats));
+    const seatedIds = new Set(
+      Object.entries(seatObj.seats)
+        .filter(([k]) => !k.startsWith('__'))
+        .map(([, v]) => v)
+    );
     const unseated = getStudentsForDayAndTime(selectedDayKey, selectedShiftTime)
       .filter(r => !seatedIds.has(r.maHS));
 
+    const rows = Number(seatObj.rows) || 4;
+    const desks = Number(seatObj.cols) || 3;
+    const perDesk = Number(seatObj.seatsPerDesk) || 2;
+
     let uIdx = 0;
-    for (let r = 0; r < (seatObj.rows || 4); r++) {
-      for (let c = 0; c < (seatObj.cols || 6); c++) {
-        if (uIdx >= unseated.length) break;
-        const k = `${r}_${c}`;
-        if (!seatObj.seats[k]) {
-          seatObj.seats[k] = unseated[uIdx].maHS;
-          uIdx++;
+    // Ưu tiên xếp từ Bàn 1 (gần GV nhất) lên dần
+    for (let r = 0; r < rows; r++) {
+      for (let d = 0; d < desks; d++) {
+        for (let s = 0; s < perDesk; s++) {
+          if (uIdx >= unseated.length) break;
+          const k = `${r}_${d}_${s}`;
+          if (!seatObj.seats[k]) {
+            seatObj.seats[k] = unseated[uIdx].maHS;
+            uIdx++;
+          }
         }
       }
     }
@@ -1349,7 +1441,7 @@
 
   function clearAllSeats() {
     const seatObj = getCurrentSeatingObj();
-    seatObj.seats = {};
+    seatObj.seats = { __seatsPerDesk: seatObj.seatsPerDesk || 2 };
     renderSeatGridAndList();
   }
 
@@ -1360,6 +1452,8 @@
     }
     const key = `${selectedDayKey}|${selectedShiftTime}`;
     const seatObj = getCurrentSeatingObj();
+    seatObj.seats.__seatsPerDesk = seatObj.seatsPerDesk || 2;
+
     showLoader('Đang lưu sơ đồ lớp học...', `${selectedDayKey} - ${selectedShiftTime}`);
     postGAS({
       action: 'saveSeatingLayout',
@@ -1371,13 +1465,102 @@
       showToast(res.message || 'Đã lưu sơ đồ lớp học!');
     }, hideLoader);
   }
+// =========================================================
+  // TAB 3: TKB TỔNG HỢP GIÁO VIÊN (SÁNG 2 CA · CHIỀU 2 CA · TỐI 2 CA)
+  // =========================================================
+  function escAttr(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
 
-  // =========================================================
-  // TAB 3: TKB TỔNG HỢP GIÁO VIÊN
-  // =========================================================
+  // Chuẩn hóa giờ để so khớp (VD: "17h", "17h00", "17:00" -> "17h00")
+  function normalizeHourKey(raw) {
+    const m = String(raw || '').match(/(\d{1,2})\s*[h:]\s*(\d{0,2})/i);
+    if (!m) return '';
+    const hh = parseInt(m[1], 10);
+    const mm = m[2] ? m[2].padStart(2, '0') : '00';
+    return `${hh}h${mm}`;
+  }
+
   function getStartHourFromRange(rangeStr) {
-    const m = String(rangeStr || '').match(/^(\d{1,2}h\d{0,2})/i);
-    return m ? m[1].toLowerCase() : '';
+    const m = String(rangeStr || '').match(/^(\d{1,2}\s*[h:]\s*\d{0,2})/i);
+    return m ? m[1].replace(/\s+/g, '').replace(':', 'h').toLowerCase() : '';
+  }
+
+  function getDefaultTimeForShift(khungGio) {
+    const s = String(khungGio || '').toLowerCase();
+    if (s.includes('sáng') && s.includes('1')) return '7h30 - 9h00';
+    if (s.includes('sáng') && s.includes('2')) return '9h00 - 10h30';
+    if (s.includes('chiều') && s.includes('1')) return '13h30 - 15h00';
+    if (s.includes('chiều') && s.includes('2')) return '15h00 - 16h30';
+    if (s.includes('tối') && s.includes('1')) return '17h30 - 19h00';
+    if (s.includes('tối') && s.includes('2')) return '19h00 - 20h30';
+    return '';
+  }
+
+  function parseTkbCell(rawVal, fallbackTime = '') {
+    const text = String(rawVal || '').trim();
+    if (!text) return [];
+    return text.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(line => {
+      const idx = line.indexOf('|');
+      if (idx !== -1) {
+        return {
+          name: line.slice(0, idx).trim(),
+          time: line.slice(idx + 1).trim()
+        };
+      }
+      return { name: line, time: fallbackTime };
+    });
+  }
+
+  function serializeTkbCell(items) {
+    return (items || [])
+      .filter(it => (it.name && it.name.trim()) || (it.time && it.time.trim()))
+      .map(it => {
+        const n = (it.name || '').trim();
+        const t = (it.time || '').trim();
+        return t ? `${n} | ${t}` : n;
+      })
+      .join('\n');
+  }
+
+  // Tự chuyển dữ liệu TKB cũ (7h30 - 9h00...) sang chuẩn Sáng 2 ca, Chiều 2 ca, Tối 2 ca
+  function normalizeTkbRows(rawRows) {
+    if (!Array.isArray(rawRows) || rawRows.length === 0) {
+      return JSON.parse(JSON.stringify(DEFAULT_TKB_SLOTS));
+    }
+    const alreadyNew = rawRows.some(r => /sáng|chiều|tối/i.test(String(r.khungGio || '')));
+    if (alreadyNew) return rawRows;
+
+    const buckets = [
+      { khungGio: 'Sáng - Ca 1',  T2:'', T3:'', T4:'', T5:'', T6:'', T7:'', CN:'' },
+      { khungGio: 'Sáng - Ca 2',  T2:'', T3:'', T4:'', T5:'', T6:'', T7:'', CN:'' },
+      { khungGio: 'Chiều - Ca 1', T2:'', T3:'', T4:'', T5:'', T6:'', T7:'', CN:'' },
+      { khungGio: 'Chiều - Ca 2', T2:'', T3:'', T4:'', T5:'', T6:'', T7:'', CN:'' },
+      { khungGio: 'Tối - Ca 1',   T2:'', T3:'', T4:'', T5:'', T6:'', T7:'', CN:'' },
+      { khungGio: 'Tối - Ca 2',   T2:'', T3:'', T4:'', T5:'', T6:'', T7:'', CN:'' }
+    ];
+
+    rawRows.forEach((row, idx) => {
+      const kg = String(row.khungGio || '').trim();
+      const m = kg.match(/^(\d{1,2})\s*[h:]\s*(\d{0,2})/i);
+      let bIdx = Math.min(idx, 5);
+      if (m) {
+        const mins = parseInt(m[1], 10) * 60 + (parseInt(m[2], 10) || 0);
+        if (mins < 9 * 60) bIdx = 0;
+        else if (mins < 12 * 60) bIdx = 1;
+        else if (mins < 15 * 60) bIdx = 2;
+        else if (mins < 17 * 60) bIdx = 3;
+        else if (mins < 18 * 60 + 30) bIdx = 4;
+        else bIdx = 5;
+      }
+      DAYS.forEach(d => {
+        const val = String(row[d.key] || '').trim();
+        if (!val) return;
+        const entry = val.includes('|') ? val : `${val} | ${kg}`;
+        buckets[bIdx][d.key] = buckets[bIdx][d.key] ? `${buckets[bIdx][d.key]}\n${entry}` : entry;
+      });
+    });
+    return buckets;
   }
 
   function getTkbCardClass(text) {
@@ -1389,29 +1572,80 @@
     return '';
   }
 
+  // Đếm HS cho 1 lớp cụ thể trong ô TKB (khớp linh hoạt 17h <-> 17h00, tự tách theo khối nếu cùng giờ có nhiều lớp)
+  function getClassStudentCountForTkb(dayKey, cls, allClassesInCell) {
+    const normStart = normalizeHourKey(getStartHourFromRange(cls.time));
+    if (!normStart) return 0;
+
+    let matched = activeStudents
+      .map(s => scheduleMap[s.maHS])
+      .filter(r => {
+        const slots = [parseSlotStr(r.buoi1), parseSlotStr(r.buoi2), parseSlotStr(r.buoi3)];
+        return slots.some(p => p.day === dayKey && normalizeHourKey(p.time) === normStart);
+      });
+
+    // Nếu trong cùng ca có >= 2 lớp bắt đầu trùng giờ nhau -> lọc thêm theo Khối của tên lớp
+    const sameTimeCount = allClassesInCell.filter(
+      c => normalizeHourKey(getStartHourFromRange(c.time)) === normStart
+    ).length;
+
+    if (sameTimeCount > 1) {
+      const gm = String(cls.name || '').match(/(10|11|12)/);
+      if (gm) {
+        const byGrade = matched.filter(r => r.khoi === `Khối ${gm[1]}`);
+        if (byGrade.length > 0) matched = byGrade;
+      }
+    }
+    return matched.length;
+  }
+
+ function renderSessionHeaderCell(khungGio) {
+    const s = String(khungGio || '').trim();
+    const parts = s.split('-').map(x => x.trim());
+    const lower = s.toLowerCase();
+    let badgeCls = 'tkb-session-toi';
+    if (lower.includes('sáng')) badgeCls = 'tkb-session-sang';
+    else if (lower.includes('chiều')) badgeCls = 'tkb-session-chieu';
+
+    if (parts.length >= 2) {
+      return `
+        <span class="tkb-session-badge ${badgeCls}">${parts[0]}</span>
+        <div class="tkb-shift-name">${parts.slice(1).join(' - ')}</div>`;
+    }
+    return `<div class="tkb-shift-name">${s}</div>`;
+  }
+
   function renderTKBTable() {
     let html = '';
     tkbRows.forEach((row, rIdx) => {
-      const startTime = getStartHourFromRange(row.khungGio);
-      html += `<tr><td class="tkb-time-col">${row.khungGio}</td>`;
+      const fallbackTime = getDefaultTimeForShift(row.khungGio);
+      html += `<tr><td class="tkb-time-col">${renderSessionHeaderCell(row.khungGio)}</td>`;
+
       DAYS.forEach(d => {
-        const val = String(row[d.key] || '').trim();
-        const hsCount = startTime ? getStudentsForDayAndTime(d.key, startTime).length : 0;
-        if (val || hsCount > 0) {
-          const cardCls = getTkbCardClass(val);
-          html += `
-            <td class="tkb-cell" onclick="openEditTkbCell(${rIdx}, '${d.key}')">
+        const classes = parseTkbCell(row[d.key], '');
+        if (classes.length > 0) {
+          html += `<td class="tkb-cell" onclick="openEditTkbCell(${rIdx}, '${d.key}')"><div class="tkb-card-stack">`;
+          classes.forEach(cls => {
+            const cardCls = getTkbCardClass(cls.name);
+            const displayTime = cls.time || fallbackTime;
+            const startRaw = getStartHourFromRange(displayTime);
+            const hsCount = getClassStudentCountForTkb(d.key, { name: cls.name, time: displayTime }, classes);
+
+            html += `
               <div class="tkb-card ${cardCls}">
-                <div class="tkb-title">${val || '<span class="text-muted fw-normal">(Chưa đặt tên)</span>'}</div>
-                ${hsCount > 0 ? `
-                  <span class="tkb-count-badge" onclick="event.stopPropagation(); jumpToSeating('${d.key}', '${startTime}')" title="Mở sơ đồ lớp ca này">
-                    <i class="fa-solid fa-users"></i>${hsCount} HS
-                  </span>` : ''}
-              </div>
-            </td>`;
+                <div class="tkb-time-tag">
+                  <i class="fa-regular fa-clock"></i>${displayTime || 'Chưa ghi giờ'}
+                </div>
+                <div class="tkb-title">${cls.name || '<span class="text-muted fw-normal">(Chưa đặt tên)</span>'}</div>
+                <span class="tkb-count-badge" onclick="event.stopPropagation(); jumpToSeating('${d.key}', '${escAttr(startRaw)}')" title="Mở sơ đồ lớp ca này">
+                  <i class="fa-solid fa-users"></i>${hsCount} HS
+                </span>
+              </div>`;
+          });
+          html += `</div></td>`;
         } else {
           html += `
-            <td class="tkb-cell text-center text-muted" onclick="openEditTkbCell(${rIdx}, '${d.key}')">
+            <td class="tkb-cell tkb-cell-empty" onclick="openEditTkbCell(${rIdx}, '${d.key}')">
               <i class="fa-solid fa-plus opacity-25"></i>
             </td>`;
         }
@@ -1423,8 +1657,41 @@
 
   function jumpToSeating(dayKey, timeStr) {
     selectedDayKey = dayKey;
-    selectedShiftTime = timeStr;
+    const shifts = getShiftsForDay(dayKey);
+    const normTarget = normalizeHourKey(timeStr);
+    const matchedShift = shifts.find(sh => normalizeHourKey(sh) === normTarget);
+    selectedShiftTime = matchedShift || timeStr || (shifts[0] || '');
     switchMainTab('seating');
+  }
+
+  function addTkbClassRow(name = '', time = '') {
+    const rIdx = Number($('#tkbEditRowIdx').val());
+    const defaultTime = time || getDefaultTimeForShift((tkbRows[rIdx] || {}).khungGio);
+    const rowHtml = `
+      <div class="tkb-edit-row p-2 rounded-3 border bg-light d-flex flex-wrap flex-md-nowrap align-items-center gap-2">
+        <div class="flex-grow-1">
+          <input type="text" class="form-control form-control-sm tkb-cls-name" value="${escAttr(name)}" placeholder="Tên lớp (VD: Lớp 10 - Ca 1, Lớp 12 - Đạt Thanh...)">
+        </div>
+        <div style="width: 175px;">
+          <input type="text" class="form-control form-control-sm tkb-cls-time" list="tkbTimeSuggestions" value="${escAttr(defaultTime)}" placeholder="Giờ (VD: 17h00 - 18h30)">
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-danger" onclick="$(this).closest('.tkb-edit-row').remove()" title="Xóa lớp này">
+          <i class="fa-solid fa-trash-can"></i>
+        </button>
+      </div>`;
+    $('#tkbClassRowsContainer').append(rowHtml);
+  }
+
+  function quickAddTkbPreset(presetName) {
+    // Nếu đang có dòng trống tên -> điền vào dòng đó, ngược lại thêm dòng mới
+    const emptyNameInput = $('#tkbClassRowsContainer .tkb-cls-name').filter(function() {
+      return !$(this).val().trim();
+    }).first();
+    if (emptyNameInput.length) {
+      emptyNameInput.val(presetName);
+    } else {
+      addTkbClassRow(presetName, '');
+    }
   }
 
   function openEditTkbCell(rIdx, dayKey) {
@@ -1432,14 +1699,32 @@
     $('#tkbEditRowIdx').val(rIdx);
     $('#tkbEditDayKey').val(dayKey);
     $('#tkbCellModalTitle').text(`${dayObj ? dayObj.label : dayKey} • ${tkbRows[rIdx].khungGio}`);
-    $('#tkbCellInput').val(tkbRows[rIdx][dayKey] || '');
+
+    $('#tkbClassRowsContainer').empty();
+    const classes = parseTkbCell(tkbRows[rIdx][dayKey], '');
+    if (classes.length === 0) {
+      addTkbClassRow('', getDefaultTimeForShift(tkbRows[rIdx].khungGio));
+    } else {
+      classes.forEach(c => addTkbClassRow(c.name, c.time));
+    }
     new bootstrap.Modal('#editTkbCellModal').show();
+  }
+
+  function clearAllTkbCellClasses() {
+    $('#tkbClassRowsContainer').empty();
+    applyEditTkbCell();
   }
 
   function applyEditTkbCell() {
     const rIdx = Number($('#tkbEditRowIdx').val());
     const dayKey = $('#tkbEditDayKey').val();
-    tkbRows[rIdx][dayKey] = $('#tkbCellInput').val().trim();
+    const items = [];
+    $('#tkbClassRowsContainer .tkb-edit-row').each(function() {
+      const name = $(this).find('.tkb-cls-name').val().trim();
+      const time = $(this).find('.tkb-cls-time').val().trim();
+      if (name || time) items.push({ name, time });
+    });
+    tkbRows[rIdx][dayKey] = serializeTkbCell(items);
     bootstrap.Modal.getInstance(document.getElementById('editTkbCellModal')).hide();
     renderTKBTable();
   }
@@ -1463,7 +1748,6 @@
       showToast(res.message || 'Đã lưu Thời Khóa Biểu!');
     }, hideLoader);
   }
-
   // =========================================================
   // ĐỒNG BỘ TỪ SHEET CŨ
   // =========================================================
@@ -1493,7 +1777,7 @@
     ctx.closePath();
   }
 
-  function exportSeatingImage() {
+function exportSeatingImage() {
     if (!selectedShiftTime) {
       showToast('Hãy chọn 1 ca học để xuất ảnh sơ đồ!', 'error');
       return;
@@ -1501,15 +1785,17 @@
     const dayObj = DAYS.find(d => d.key === selectedDayKey);
     const seatObj = getCurrentSeatingObj();
     const rows = Number(seatObj.rows) || 4;
-    const cols = Number(seatObj.cols) || 6;
-    const rowLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const desks = Number(seatObj.cols) || 3;
+    const perDesk = Number(seatObj.seatsPerDesk) || 2;
 
-    const W = 2160;
+    const W = 2280;
     const pad = 70;
-    const headerH = 260;
+    const headerH = 240;
     const boardH = 110;
-    const seatH = 175, gap = 22;
-    const H = pad * 2 + headerH + 40 + boardH + 45 + rows * (seatH + gap) + 90;
+    const deskH = 210;
+    const rowGap = 48;  // Lối đi giữa các hàng bàn
+    const deskGap = 56; // Lối đi giữa các dãy bàn
+    const H = pad * 2 + headerH + 45 + rows * deskH + (rows - 1) * rowGap + 55 + boardH + 40;
 
     const canvas = document.getElementById('exportCanvas');
     canvas.width = W; canvas.height = H;
@@ -1519,63 +1805,86 @@
     ctx.fillRect(0, 0, W, H);
 
     // Header
-    drawRoundedRect(ctx, pad, pad, W - pad * 2, headerH, 32);
+    drawRoundedRect(ctx, pad, pad, W - pad * 2, headerH, 30);
     const grad = ctx.createLinearGradient(pad, pad, W - pad, pad + headerH);
     grad.addColorStop(0, '#0a3358'); grad.addColorStop(1, '#1b6ca8');
     ctx.fillStyle = grad; ctx.fill();
 
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    ctx.font = '700 34px Inter, sans-serif';
-    ctx.fillText('HỌC TOÁN CÙNG ANH DUY ACADEMY', W / 2, pad + 82);
+    ctx.font = '700 32px Inter, sans-serif';
+    ctx.fillText('HỌC TOÁN CÙNG ANH DUY ACADEMY', W / 2, pad + 78);
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 68px Inter, sans-serif';
-    ctx.fillText(`SƠ ĐỒ LỚP HỌC — ${(dayObj ? dayObj.label : selectedDayKey).toUpperCase()} (${selectedShiftTime})`, W / 2, pad + 185);
+    ctx.font = '800 62px Inter, sans-serif';
+    ctx.fillText(`SƠ ĐỒ LỚP HỌC — ${(dayObj ? dayObj.label : selectedDayKey).toUpperCase()} (${selectedShiftTime})`, W / 2, pad + 172);
 
-    // Bảng viết
-    const boardY = pad + headerH + 40;
-    drawRoundedRect(ctx, pad + 260, boardY, W - (pad + 260) * 2, boardH, 24);
-    ctx.fillStyle = '#0f4c81'; ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '800 36px Inter, sans-serif';
-    ctx.fillText('BẢNG VIẾT & BÀN GIÁO VIÊN', W / 2, boardY + 68);
-
-    // Lưới ghế
-    const gridY = boardY + boardH + 45;
+    // Lưới bàn học (từ hàng xa GV nhất ở trên xuống Bàn 1 ở dưới cùng)
+    const gridY = pad + headerH + 45;
     const innerW = W - pad * 2;
-    const seatW = (innerW - (cols - 1) * gap) / cols;
+    const deskW = (innerW - (desks - 1) * deskGap) / desks;
 
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const x = pad + c * (seatW + gap);
-        const y = gridY + r * (seatH + gap);
-        const maHS = (seatObj.seats || {})[`${r}_${c}`];
-        const st = maHS ? scheduleMap[maHS] : null;
+    for (let visualRow = 0; visualRow < rows; visualRow++) {
+      const r = rows - 1 - visualRow;
+      const y = gridY + visualRow * (deskH + rowGap);
 
-        drawRoundedRect(ctx, x, y, seatW, seatH, 20);
-        ctx.fillStyle = st ? '#f0fdf4' : '#ffffff';
+      for (let d = 0; d < desks; d++) {
+        const x = pad + d * (deskW + deskGap);
+
+        // Khung bàn
+        drawRoundedRect(ctx, x, y, deskW, deskH, 22);
+        ctx.fillStyle = '#f8fafc';
         ctx.fill();
         ctx.lineWidth = 3;
-        ctx.strokeStyle = st ? '#86efac' : '#cbd5e1';
+        ctx.strokeStyle = '#cbd5e1';
         ctx.stroke();
 
+        // Nhãn bàn
         ctx.textAlign = 'left';
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '700 24px Inter, sans-serif';
-        ctx.fillText(`${rowLetters[r]}${c + 1}`, x + 18, y + 36);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '700 22px Inter, sans-serif';
+        ctx.fillText(`DÃY ${d + 1} • BÀN ${r + 1}`, x + 18, y + 34);
 
-        if (st) {
-          ctx.textAlign = 'center';
-          ctx.fillStyle = '#0f172a';
-          ctx.font = '800 32px Inter, sans-serif';
-          ctx.fillText(st.hoTen, x + seatW / 2, y + 98);
-          ctx.fillStyle = '#059669';
-          ctx.font = '600 24px Inter, sans-serif';
-          ctx.fillText(st.khoi, x + seatW / 2, y + 140);
+        // Các ghế trong bàn
+        const seatPad = 14;
+        const seatGap = 12;
+        const seatW = (deskW - seatPad * 2 - (perDesk - 1) * seatGap) / perDesk;
+        const seatH = deskH - 64;
+        const seatY = y + 48;
+
+        for (let s = 0; s < perDesk; s++) {
+          const sx = x + seatPad + s * (seatW + seatGap);
+          const maHS = (seatObj.seats || {})[`${r}_${d}_${s}`];
+          const st = maHS ? scheduleMap[maHS] : null;
+
+          drawRoundedRect(ctx, sx, seatY, seatW, seatH, 16);
+          ctx.fillStyle = st ? '#f0fdf4' : '#ffffff';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = st ? '#86efac' : '#cbd5e1';
+          ctx.stroke();
+
+          if (st) {
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#0f172a';
+            ctx.font = perDesk === 3 ? '800 24px Inter, sans-serif' : '800 28px Inter, sans-serif';
+            ctx.fillText(st.hoTen, sx + seatW / 2, seatY + seatH / 2 - 4);
+            ctx.fillStyle = '#059669';
+            ctx.font = '600 20px Inter, sans-serif';
+            ctx.fillText(st.khoi, sx + seatW / 2, seatY + seatH / 2 + 32);
+          }
         }
       }
     }
+
+    // Bàn giáo viên ở dưới cùng
+    const boardY = gridY + rows * deskH + (rows - 1) * rowGap + 55;
+    drawRoundedRect(ctx, pad + 260, boardY, W - (pad + 260) * 2, boardH, 24);
+    ctx.fillStyle = '#0f4c81'; ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 34px Inter, sans-serif';
+    ctx.fillText('BÀN GIÁO VIÊN & BẢNG VIẾT (HƯỚNG NHÌN LÊN LỚP)', W / 2, boardY + 68);
 
     currentExportFileName = `SoDoLop_${selectedDayKey}_${selectedShiftTime}.png`;
     $('#exportImgTitle').text(`Sơ đồ lớp — ${dayObj ? dayObj.label : selectedDayKey} (${selectedShiftTime})`);
@@ -1583,13 +1892,27 @@
     new bootstrap.Modal('#exportImgModal').show();
   }
 
-  function exportTKBImage() {
-    const W = 2400;
+   function exportTKBImage() {
+    const W = 2560;
     const pad = 70;
-    const headerH = 240;
+    const headerH = 230;
     const headRowH = 90;
-    const rowH = 145;
-    const H = pad * 2 + headerH + 40 + headRowH + tkbRows.length * rowH + 80;
+    const cardH = 112;
+    const cardGap = 12;
+    const cellPad = 14;
+
+    // Tính chiều cao động cho từng hàng theo số lượng lớp tối đa trong hàng đó
+    const rowHeights = tkbRows.map(row => {
+      let maxCls = 1;
+      DAYS.forEach(d => {
+        const cnt = parseTkbCell(row[d.key], '').length;
+        if (cnt > maxCls) maxCls = cnt;
+      });
+      return Math.max(150, cellPad * 2 + maxCls * cardH + (maxCls - 1) * cardGap);
+    });
+
+    const totalBodyH = rowHeights.reduce((a, b) => a + b, 0);
+    const H = pad * 2 + headerH + 40 + headRowH + totalBodyH + 60;
 
     const canvas = document.getElementById('exportCanvas');
     canvas.width = W; canvas.height = H;
@@ -1598,78 +1921,126 @@
     ctx.fillStyle = '#f1f5f9';
     ctx.fillRect(0, 0, W, H);
 
+    // Header
     drawRoundedRect(ctx, pad, pad, W - pad * 2, headerH, 30);
     const grad = ctx.createLinearGradient(pad, pad, W - pad, pad + headerH);
     grad.addColorStop(0, '#0a3358'); grad.addColorStop(1, '#1b6ca8');
     ctx.fillStyle = grad; ctx.fill();
 
-    ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(255,255,255,0.88)';
-    ctx.font = '700 34px Inter, sans-serif';
-    ctx.fillText('HỌC TOÁN CÙNG ANH DUY ACADEMY', W / 2, pad + 82);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '800 72px Inter, sans-serif';
-    ctx.fillText('THỜI KHÓA BIỂU TỔNG HỢP GIÁO VIÊN', W / 2, pad + 180);
+    const centerX = cx + cw / 2;
 
-    const tableY = pad + headerH + 40;
-    const innerW = W - pad * 2;
-    const timeColW = 300;
-    const dayColW = (innerW - timeColW) / 7;
+          // 1. Thời gian dạy (đầu tiên, căn giữa, đỏ đậm)
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#dc2626';
+          ctx.font = '800 22px Inter, sans-serif';
+          ctx.fillText(displayTime || 'Chưa ghi giờ', centerX, cy + 34);
 
-    // Header row
-    ctx.fillStyle = '#0f4c81';
-    ctx.fillRect(pad, tableY, innerW, headRowH);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '800 30px Inter, sans-serif';
-    ctx.fillText('KHUNG GIỜ', pad + timeColW / 2, tableY + 56);
+          // 2. Tên lớp (căn giữa)
+          ctx.fillStyle = fg;
+          ctx.font = '800 24px Inter, sans-serif';
+          ctx.fillText(cls.name || '(Chưa đặt tên)', centerX, cy + 72);
+
+          // 3. Badge số lượng HS (căn giữa dưới cùng)
+          const cntText = `${hsCnt} HS`;
+          ctx.font = '700 20px Inter, sans-serif';
+          const tw = ctx.measureText(cntText).width + 28;
+          drawRoundedRect(ctx, centerX - tw / 2, cy + 88, tw, 32, 16);
+          ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill();
+          ctx.fillStyle = '#1e293b';
+          ctx.fillText(cntText, centerX, cy + 111);
     DAYS.forEach((d, i) => {
       ctx.fillText(d.label.toUpperCase(), pad + timeColW + i * dayColW + dayColW / 2, tableY + 56);
     });
 
     // Body rows
+    let curY = tableY + headRowH;
     tkbRows.forEach((row, rIdx) => {
-      const y = tableY + headRowH + rIdx * rowH;
-      const startTime = getStartHourFromRange(row.khungGio);
+      const rH = rowHeights[rIdx];
+      const fallbackTime = getDefaultTimeForShift(row.khungGio);
 
+      // Cột Buổi / Ca
       ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(pad, y, timeColW, rowH);
+      ctx.fillRect(pad, curY, timeColW, rH);
       ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
-      ctx.strokeRect(pad, y, timeColW, rowH);
+      ctx.strokeRect(pad, curY, timeColW, rH);
 
-      ctx.fillStyle = '#0f4c81';
-      ctx.font = '800 28px Inter, sans-serif';
-      ctx.fillText(row.khungGio, pad + timeColW / 2, y + rowH / 2 + 10);
+      const parts = String(row.khungGio || '').split('-').map(x => x.trim());
+      ctx.textAlign = 'center';
+      if (parts.length >= 2) {
+        const lower = row.khungGio.toLowerCase();
+        const badgeBg = lower.includes('sáng') ? '#fef3c7' : (lower.includes('chiều') ? '#e0f2fe' : '#e0e7ff');
+        const badgeFg = lower.includes('sáng') ? '#b45309' : (lower.includes('chiều') ? '#0369a1' : '#3730a3');
 
+        drawRoundedRect(ctx, pad + 65, curY + rH / 2 - 44, timeColW - 130, 38, 19);
+        ctx.fillStyle = badgeBg; ctx.fill();
+        ctx.fillStyle = badgeFg;
+        ctx.font = '800 22px Inter, sans-serif';
+        ctx.fillText(parts[0].toUpperCase(), pad + timeColW / 2, curY + rH / 2 - 17);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 30px Inter, sans-serif';
+        ctx.fillText(parts.slice(1).join(' - '), pad + timeColW / 2, curY + rH / 2 + 28);
+      } else {
+        ctx.fillStyle = '#0f4c81';
+        ctx.font = '800 28px Inter, sans-serif';
+        ctx.fillText(row.khungGio, pad + timeColW / 2, curY + rH / 2 + 10);
+      }
+
+      // Các cột Thứ 2 -> CN
       DAYS.forEach((d, cIdx) => {
         const x = pad + timeColW + cIdx * dayColW;
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(x, y, dayColW, rowH);
-        ctx.strokeRect(x, y, dayColW, rowH);
+        ctx.fillRect(x, curY, dayColW, rH);
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+        ctx.strokeRect(x, curY, dayColW, rH);
 
-        const val = String(row[d.key] || '').trim();
-        const hsCnt = startTime ? getStudentsForDayAndTime(d.key, startTime).length : 0;
-        if (val) {
-          const s = val.toLowerCase();
-          let bg = '#f1f5f9', fg = '#0f172a';
-          if (s.includes('chuyên')) { bg = '#fffbeb'; fg = '#92400e'; }
-          else if (s.includes('10')) { bg = '#eff6ff'; fg = '#0369a1'; }
-          else if (s.includes('11')) { bg = '#ecfdf5'; fg = '#065f46'; }
-          else if (s.includes('12')) { bg = '#faf5ff'; fg = '#6b21a8'; }
+        const classes = parseTkbCell(row[d.key], '');
+        classes.forEach((cls, kIdx) => {
+          const cy = curY + cellPad + kIdx * (cardH + cardGap);
+          const cx = x + 10;
+          const cw = dayColW - 20;
+          const displayTime = cls.time || fallbackTime;
+          const hsCnt = getClassStudentCountForTkb(d.key, { name: cls.name, time: displayTime }, classes);
 
-          drawRoundedRect(ctx, x + 10, y + 12, dayColW - 20, rowH - 24, 14);
+          const s = (cls.name || '').toLowerCase();
+          let bg = '#f1f5f9', fg = '#0f172a', accent = '#0f4c81';
+          if (s.includes('chuyên')) { bg = '#fffbeb'; fg = '#92400e'; accent = '#d97706'; }
+          else if (s.includes('10')) { bg = '#eff6ff'; fg = '#0369a1'; accent = '#0284c7'; }
+          else if (s.includes('11')) { bg = '#ecfdf5'; fg = '#065f46'; accent = '#10b981'; }
+          else if (s.includes('12')) { bg = '#faf5ff'; fg = '#6b21a8'; accent = '#9333ea'; }
+
+          // Nền thẻ lớp
+          drawRoundedRect(ctx, cx, cy, cw, cardH, 14);
           ctx.fillStyle = bg; ctx.fill();
 
-          ctx.fillStyle = fg;
-          ctx.font = '800 26px Inter, sans-serif';
-          ctx.fillText(val, x + dayColW / 2, y + (hsCnt > 0 ? 64 : rowH / 2 + 8));
+          // Thanh màu bên trái
+          drawRoundedRect(ctx, cx, cy, 8, cardH, 4);
+          ctx.fillStyle = accent; ctx.fill();
 
-          if (hsCnt > 0) {
-            ctx.fillStyle = '#475569';
-            ctx.font = '700 22px Inter, sans-serif';
-            ctx.fillText(`(${hsCnt} HS)`, x + dayColW / 2, y + 106);
-          }
-        }
+          // Tên lớp
+          ctx.textAlign = 'left';
+          ctx.fillStyle = fg;
+          ctx.font = '800 24px Inter, sans-serif';
+          ctx.fillText(cls.name || '(Chưa đặt tên)', cx + 20, cy + 44);
+
+          // Thời gian dạy
+          ctx.fillStyle = '#475569';
+          ctx.font = '600 20px Inter, sans-serif';
+          ctx.fillText(displayTime || '', cx + 20, cy + 86);
+
+          // Badge số lượng HS
+          const cntText = `${hsCnt} HS`;
+          ctx.font = '700 20px Inter, sans-serif';
+          const tw = ctx.measureText(cntText).width + 24;
+          drawRoundedRect(ctx, cx + cw - tw - 12, cy + 62, tw, 34, 17);
+          ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill();
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#1e293b';
+          ctx.fillText(cntText, cx + cw - tw / 2 - 12, cy + 86);
+        });
       });
+
+      curY += rH;
     });
 
     currentExportFileName = 'TKB_AnhDuyAcademy.png';
