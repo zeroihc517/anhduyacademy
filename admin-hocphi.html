@@ -43,7 +43,60 @@
       animation: spin 0.75s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+/* === MODAL ĐIỂM DANH NÂNG CẤP (8 BUỔI) === */
+    .att-summary-bar {
+      background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 16px;
+    }
+    .att-kpi-pill {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 12px; text-align: center; min-width: 82px;
+    }
+    .att-kpi-pill .kpi-num { font-size: 16px; font-weight: 800; line-height: 1.2; }
+    .att-kpi-pill .kpi-lbl { font-size: 11px; color: #64748b; font-weight: 600; }
 
+    .att-toolbar {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 14px;
+    }
+    .att-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    }
+    @media (max-width: 767.98px) {
+      .att-grid { grid-template-columns: 1fr; }
+    }
+    .att-card {
+      background: #fff; border: 1.5px solid #e2e8f0; border-radius: 12px;
+      padding: 10px 12px; transition: 0.15s;
+    }
+    .att-card.is-studied { background: #f0fdf4; border-color: #86efac; }
+    .att-card.is-absent  { background: #fef2f2; border-color: #fca5a5; }
+    .att-card.is-focused {
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.22);
+      border-color: var(--primary) !important;
+    }
+    .att-card-num {
+      width: 26px; height: 26px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; background: #e2e8f0; color: #334155;
+    }
+    .att-card.is-studied .att-card-num { background: #dcfce7; color: #166534; }
+    .att-card.is-absent  .att-card-num { background: #fee2e2; color: #b91c1c; }
+
+    .att-date-btn {
+      position: relative; overflow: hidden;
+    }
+    .att-date-btn input[type="date"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .weekday-chip {
+      border: 1px solid #cbd5e1; background: #fff; color: #475569;
+      border-radius: 8px; padding: 3px 9px; font-size: 12px; font-weight: 600;
+      cursor: pointer; user-select: none; transition: 0.15s;
+    }
+    .weekday-chip.active {
+      background: var(--primary); border-color: var(--primary); color: #fff;
+    }
     .topbar {
       background: #fff; border-bottom: 1px solid var(--border);
       padding: 12px 18px; position: sticky; top: 0; z-index: 100;
@@ -283,7 +336,12 @@
               <option value="Đã đóng">Đã đóng</option>
             </select>
           </div>
- 
+ <button class="btn btn-sm text-white fw-semibold" style="background: var(--primary);" onclick="openBulkAttendanceModal()">
+            <i class="fa-solid fa-users-viewfinder me-1"></i>Điểm danh nhiều HS
+          </button>
+<button class="btn btn-sm btn-outline-primary fw-semibold" onclick="openDailyAttImageModal()">
+              <i class="fa-solid fa-image me-1"></i>Xuất ảnh điểm danh
+            </button>
         </div>
 
         <div class="table-responsive" id="tuitionTableWrap">
@@ -355,6 +413,222 @@
     </div>
   </div>
 </div>
+<!-- MODAL XUẤT ẢNH DANH SÁCH ĐI HỌC & VẮNG THEO NGÀY -->
+<div class="modal fade" id="dailyAttImageModal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+
+      <div class="modal-header text-white py-3" style="background: var(--primary);">
+        <div class="d-flex align-items-center gap-3">
+          <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:40px;height:40px;background:rgba(255,255,255,0.16);font-size:18px;">
+            <i class="fa-solid fa-image"></i>
+          </div>
+          <div>
+            <h6 class="modal-title fw-bold mb-0">Xuất Ảnh Danh Sách Điểm Danh Theo Ngày</h6>
+            <small class="opacity-75">Tự động lọc HS đi học ngày đã chọn & cho phép đánh dấu Vắng trước khi xuất ảnh</small>
+          </div>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body bg-light p-3">
+        <!-- Thanh chọn ngày, khối, tiêu đề phụ -->
+        <div class="att-toolbar mb-3">
+          <div class="row g-2 align-items-center">
+            <div class="col-md-3 d-flex align-items-center gap-2">
+              <label class="small fw-bold text-muted text-nowrap mb-0">Ngày:</label>
+              <input type="date" id="imgAttDate" class="form-control form-control-sm fw-bold" onchange="onChangeImgAttFilter()">
+            </div>
+            <div class="col-md-3 d-flex align-items-center gap-2">
+              <label class="small fw-bold text-muted text-nowrap mb-0">Khối:</label>
+              <select id="imgAttKhoi" class="form-select form-select-sm fw-semibold" onchange="onChangeImgAttFilter()">
+                <option value="">Tất cả khối</option>
+                <option value="Khối 10">Khối 10</option>
+                <option value="Khối 11">Khối 11</option>
+                <option value="Khối 12">Khối 12</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <input type="text" id="imgAttNote" class="form-control form-control-sm" placeholder="Tiêu đề phụ (VD: Ca 17h30 - 19h00)..." oninput="renderDailyAttCanvas()">
+            </div>
+            <div class="col-md-2 d-grid">
+              <button type="button" class="btn btn-sm btn-outline-primary fw-semibold" onclick="setImgAttToday()">
+                <i class="fa-regular fa-calendar-check me-1"></i>Hôm nay
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <!-- Cột trái: Tinh chỉnh danh sách Đi học / Vắng / Ẩn -->
+          <div class="col-lg-6">
+            <div class="bg-white border rounded-3 p-2 h-100 d-flex flex-column">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-2 mb-2 border-bottom">
+                <div class="small fw-bold">
+                  <span class="badge bg-success-subtle text-success me-1" id="imgCntPresent">Đi học: 0</span>
+                  <span class="badge bg-danger-subtle text-danger me-1" id="imgCntAbsent">Vắng: 0</span>
+                  <span class="badge bg-secondary-subtle text-secondary" id="imgCntHide">Ẩn: 0</span>
+                </div>
+                <div class="d-flex gap-1">
+                  <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 fw-semibold" style="font-size:12px;" onclick="markRemainingAs('absent')">Còn lại → Vắng</button>
+                  <button type="button" class="btn btn-sm btn-light border py-0 px-2 text-muted" style="font-size:12px;" onclick="markRemainingAs('hide')">Còn lại → Ẩn</button>
+                </div>
+              </div>
+
+              <div class="table-responsive flex-grow-1" style="max-height: 52vh;">
+                <table class="table table-sm table-hover align-middle mb-0">
+                  <thead class="table-light sticky-top">
+                    <tr>
+                      <th>Học sinh</th>
+                      <th style="width: 72px;">Khối</th>
+                      <th style="width: 215px;" class="text-center">Hiển thị trên ảnh</th>
+                    </tr>
+                  </thead>
+                  <tbody id="imgAttListTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cột phải: Xem trước ảnh -->
+          <div class="col-lg-6">
+            <div class="bg-white border rounded-3 p-2 text-center h-100 d-flex flex-column">
+              <div class="small fw-bold text-muted pb-2 mb-2 border-bottom d-flex justify-content-between align-items-center">
+                <span><i class="fa-regular fa-eye me-1 text-primary"></i>Xem trước ảnh xuất</span>
+                <span id="imgAttResolution" class="text-primary">2160 px</span>
+              </div>
+              <div class="flex-grow-1 overflow-auto bg-light rounded p-2" style="max-height: 52vh;">
+                <img id="dailyAttPreviewImg" class="img-fluid rounded shadow-sm border" alt="Ảnh điểm danh">
+                <canvas id="dailyAttCanvas" class="d-none"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer border-0 bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <small class="text-muted">Mẹo: Chọn <b>Ẩn</b> cho những em không học ca ngày hôm nay để danh sách vắng chính xác.</small>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Đóng</button>
+          <button type="button" class="btn btn-outline-primary fw-semibold" onclick="copyDailyAttImage()">
+            <i class="fa-regular fa-copy me-1"></i>Copy ảnh gửi Zalo
+          </button>
+          <button type="button" class="btn text-white fw-bold px-3" style="background: var(--emerald);" onclick="downloadDailyAttImage()">
+            <i class="fa-solid fa-download me-1"></i>Tải ảnh (.PNG)
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<!-- MODAL ĐIỂM DANH NHIỀU HỌC SINH CÙNG LÚC -->
+<div class="modal fade" id="bulkAttendanceModal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+
+      <div class="modal-header text-white py-3" style="background: var(--primary);">
+        <div class="d-flex align-items-center gap-3">
+          <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:40px;height:40px;background:rgba(255,255,255,0.16);font-size:18px;">
+            <i class="fa-solid fa-users-viewfinder"></i>
+          </div>
+          <div>
+            <h6 class="modal-title fw-bold mb-0" id="bulkAttTitle">Điểm Danh Nhiều Học Sinh Cùng Lúc</h6>
+            <small class="opacity-75" id="bulkAttSub">Chọn ngày, lọc khối và đánh dấu Đi học / Nghỉ (x) cho cả lớp</small>
+          </div>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body bg-light p-3">
+        <!-- Thanh cấu hình ngày & buổi đích -->
+        <div class="att-toolbar mb-3">
+          <div class="row g-2 align-items-center pb-2 mb-2 border-bottom">
+            <div class="col-md-4 d-flex align-items-center gap-2">
+              <label class="small fw-bold text-muted text-nowrap mb-0">Ngày học:</label>
+              <input type="date" id="bulkAttDate" class="form-control form-control-sm fw-bold" onchange="renderBulkAttendanceTable()">
+              <button type="button" class="btn btn-sm btn-outline-primary text-nowrap fw-semibold" onclick="setBulkAttToday()">Hôm nay</button>
+            </div>
+            <div class="col-md-4 d-flex align-items-center gap-2">
+              <label class="small fw-bold text-muted text-nowrap mb-0">Ghi vào:</label>
+              <select id="bulkAttTargetSlot" class="form-select form-select-sm fw-semibold" onchange="renderBulkAttendanceTable()">
+                <option value="auto">Tự động (Buổi trống tiếp theo)</option>
+                <option value="0">Cố định Buổi 1</option>
+                <option value="1">Cố định Buổi 2</option>
+                <option value="2">Cố định Buổi 3</option>
+                <option value="3">Cố định Buổi 4</option>
+                <option value="4">Cố định Buổi 5</option>
+                <option value="5">Cố định Buổi 6</option>
+                <option value="6">Cố định Buổi 7</option>
+                <option value="7">Cố định Buổi 8</option>
+              </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+              <input type="text" id="bulkAttSearch" class="form-control form-control-sm" placeholder="Tìm tên / mã HS..." oninput="renderBulkAttendanceTable()">
+              <select id="bulkAttKhoi" class="form-select form-select-sm" style="max-width: 125px;" onchange="renderBulkAttendanceTable()">
+                <option value="">Tất cả khối</option>
+                <option value="Khối 10">Khối 10</option>
+                <option value="Khối 11">Khối 11</option>
+                <option value="Khối 12">Khối 12</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Nút áp dụng nhanh cho toàn bộ danh sách đang lọc -->
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="small fw-bold text-muted">Chọn nhanh DS đang lọc:</span>
+              <button type="button" class="btn btn-sm btn-success fw-semibold" onclick="setAllVisibleBulkAtt('studied')">
+                <i class="fa-solid fa-check-double me-1"></i>Tất cả Đi học
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-danger fw-semibold" onclick="setAllVisibleBulkAtt('absent')">
+                <i class="fa-solid fa-xmark me-1"></i>Tất cả Nghỉ (x)
+              </button>
+              <button type="button" class="btn btn-sm btn-light border text-muted" onclick="setAllVisibleBulkAtt('skip')">
+                Bỏ chọn tất cả
+              </button>
+            </div>
+            <div class="small fw-semibold">
+              <span class="badge bg-success-subtle text-success me-1" id="bulkCntStudied">Đi học: 0</span>
+              <span class="badge bg-danger-subtle text-danger me-1" id="bulkCntAbsent">Nghỉ (x): 0</span>
+              <span class="badge bg-secondary-subtle text-secondary" id="bulkCntSkip">Bỏ qua: 0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bảng danh sách học sinh -->
+        <div class="table-responsive bg-white border rounded-3" style="max-height: 52vh;">
+          <table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-light sticky-top">
+              <tr>
+                <th style="width: 45px;" class="text-center">STT</th>
+                <th>Học sinh</th>
+                <th style="width: 95px;">Khối</th>
+                <th style="width: 105px;" class="text-center">Hiện tại</th>
+                <th style="width: 175px;">Buổi sẽ ghi</th>
+                <th style="width: 270px;" class="text-center">Trạng thái điểm danh</th>
+              </tr>
+            </thead>
+            <tbody id="bulkAttTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer border-0 bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <small class="text-muted">
+          <i class="fa-solid fa-circle-info me-1 text-primary"></i>Chế độ <b>Tự động</b> sẽ điền vào buổi trống đầu tiên của từng em và báo nếu đã có ngày đó.
+        </small>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Đóng</button>
+          <button type="button" class="btn text-white fw-bold px-4" style="background: var(--emerald);" id="btnSaveBulkAtt" onclick="submitBulkAttendance()">
+            <i class="fa-solid fa-floppy-disk me-1"></i>Lưu điểm danh hàng loạt
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
 
 <!-- MODAL TẠO NĂM HỌC & HỌC KỲ -->
 <div class="modal fade" id="createTermModal" tabindex="-1">
@@ -397,107 +671,235 @@
   </div>
 </div>
 
-<!-- MODAL NHẬP NGÀY HỌC / ĐÁNH DẤU X (NGHỈ) -->
+<!-- MODAL ĐIỂM DANH CHI TIẾT (NHIỀU BUỔI CÙNG LÚC) -->
 <div class="modal fade" id="sessionModal" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered modal-sm">
-    <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
-      <div class="modal-header border-0 pb-1">
-        <div>
-          <h6 class="modal-title fw-bold" id="sesModalTitle" style="color: var(--primary);">Buổi 1</h6>
-          <small class="text-muted" id="sesModalStudent"></small>
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+
+      <!-- HEADER -->
+      <div class="modal-header text-white py-3" style="background: var(--primary);">
+        <div class="d-flex align-items-center gap-3">
+          <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:40px;height:40px;background:rgba(255,255,255,0.16);font-size:18px;">
+            <i class="fa-solid fa-calendar-check"></i>
+          </div>
+          <div>
+            <h6 class="modal-title fw-bold mb-0" id="sesModalTitle">Bảng Điểm Danh — Tháng số 01</h6>
+            <small class="opacity-75" id="sesModalStudent">Học sinh</small>
+          </div>
         </div>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <div class="d-flex align-items-center gap-2 ms-auto me-2">
+          <button type="button" class="btn btn-sm btn-outline-light fw-semibold" id="btnPrevStudent" onclick="navigateSessionStudent(-1)" title="Học sinh trước">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <span class="small fw-semibold px-1" id="sesStudentIndexLabel">1/1</span>
+          <button type="button" class="btn btn-sm btn-outline-light fw-semibold" id="btnNextStudent" onclick="navigateSessionStudent(1)" title="Học sinh tiếp theo">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
-      <div class="modal-body pt-2">
+
+      <!-- BODY -->
+      <div class="modal-body bg-light p-3">
         <input type="hidden" id="sesMaHS">
-        <input type="hidden" id="sesIndex">
 
-        <div class="d-grid gap-2 mb-3">
-          <button class="btn btn-success fw-semibold btn-sm py-2" onclick="quickSetSession('today')">
-            <i class="fa-solid fa-calendar-check me-1"></i>Học hôm nay (<span id="todayLabel"></span>)
-          </button>
-          <button class="btn btn-outline-danger fw-semibold btn-sm py-2" onclick="quickSetSession('x')">
-            <i class="fa-solid fa-xmark me-1"></i>Nghỉ học (x — vẫn tính buổi)
-          </button>
+        <!-- 1. THANH THÔNG TIN & THỐNG KÊ NHANH -->
+        <div class="att-summary-bar mb-3">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="flex-grow-1" style="min-width: 220px;">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="fw-bold fs-6 text-dark" id="attSumName">-</span>
+                <span class="badge bg-white text-dark border" id="attSumKhoi">-</span>
+                <span class="badge-st" id="attSumPayBadge">-</span>
+              </div>
+              <div class="small text-muted mt-1" id="attSumMeta">-</div>
+              <div class="progress mt-2" style="height: 7px; max-width: 340px;">
+                <div class="progress-bar bg-success" id="attProgressStudied" style="width: 0%;"></div>
+                <div class="progress-bar bg-danger" id="attProgressAbsent" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+              <div class="att-kpi-pill">
+                <div class="kpi-num text-primary" id="attKpiTotal">0/8</div>
+                <div class="kpi-lbl">Tổng buổi</div>
+              </div>
+              <div class="att-kpi-pill">
+                <div class="kpi-num text-success" id="attKpiStudied">0</div>
+                <div class="kpi-lbl">Đi học</div>
+              </div>
+              <div class="att-kpi-pill">
+                <div class="kpi-num text-danger" id="attKpiAbsent">0</div>
+                <div class="kpi-lbl">Nghỉ (x)</div>
+              </div>
+              <div class="att-kpi-pill">
+                <div class="kpi-num text-secondary" id="attKpiEmpty">8</div>
+                <div class="kpi-lbl">Còn trống</div>
+              </div>
+              <div class="att-kpi-pill" style="min-width: 115px;">
+                <div class="kpi-num" id="attKpiDebt">0 đ</div>
+                <div class="kpi-lbl">Còn nợ HP</div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <hr class="my-2">
-        <label class="form-label small fw-semibold text-muted mb-1">Hoặc chọn ngày khác:</label>
-        <input type="date" id="sesDatePicker" class="form-control form-control-sm mb-2" onchange="syncDateToText()">
-        <div class="input-group input-group-sm mb-3">
-          <span class="input-group-text">Nội dung</span>
-          <input type="text" id="sesCustomText" class="form-control fw-bold" placeholder="VD: 12/09 hoặc x">
+        <!-- 2. THANH THAO TÁC HÀNG LOẠT & TẠO LỊCH TỰ ĐỘNG -->
+        <div class="att-toolbar mb-3">
+          <!-- Hàng 1: Áp dụng cho các buổi đã tick -->
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-2 mb-2 border-bottom">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="small fw-bold text-muted"><i class="fa-solid fa-layer-group me-1"></i>Chọn nhiều buổi:</span>
+              <button type="button" class="btn btn-xs btn-sm btn-light border py-1 px-2 fw-semibold" onclick="selectSessionsMode('empty')">Chọn buổi trống</button>
+              <button type="button" class="btn btn-xs btn-sm btn-light border py-1 px-2 fw-semibold" onclick="selectSessionsMode('all')">Chọn tất cả</button>
+              <button type="button" class="btn btn-xs btn-sm btn-light border py-1 px-2 text-muted" onclick="selectSessionsMode('none')">Bỏ chọn</button>
+              <span class="badge bg-primary-subtle text-primary fw-bold" id="attSelectedCountBadge">Đã chọn: 0</span>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+          
+          </div>
         </div>
 
-        <div class="d-flex justify-content-between gap-2">
-          <button class="btn btn-sm btn-light border text-muted" onclick="quickSetSession('clear')">Xóa buổi này</button>
-          <button class="btn btn-sm text-white fw-semibold px-3" style="background: var(--primary);" onclick="saveCustomSession()">Lưu</button>
+        <!-- 3. LƯỚI 8 BUỔI HỌC -->
+        <div class="att-grid" id="attSessionsGrid"></div>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="modal-footer border-0 bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <small class="text-muted">
+          <i class="fa-regular fa-lightbulb me-1 text-warning"></i>Có thể gõ trực tiếp ngày (VD: <b>01/12</b>) hoặc <b>x</b> (nghỉ có tính buổi) rồi lưu 1 lần cho cả 8 buổi.
+        </small>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Đóng</button>
+          <button type="button" class="btn btn-outline-primary fw-semibold" id="btnSaveAndNext" onclick="saveAllSessions(true)">
+            Lưu & HS tiếp theo <i class="fa-solid fa-arrow-right ms-1"></i>
+          </button>
+          <button type="button" class="btn text-white fw-bold px-4" style="background: var(--emerald);" id="btnSaveAllSessions" onclick="saveAllSessions(false)">
+            <i class="fa-solid fa-floppy-disk me-1"></i>Lưu điểm danh
+          </button>
         </div>
       </div>
     </div>
   </div>
 </div>
-
-<!-- MODAL THÊM HỌC SINH MỚI -->
+<!-- MODAL THÊM HỌC SINH MỚI (HỖ TRỢ THÊM NHIỀU HS CÙNG LÚC) -->
 <div class="modal fade" id="addStudentModal" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content border-0 shadow" style="border-radius: 14px;">
       <div class="modal-header text-white" style="background: var(--primary);">
-        <h6 class="modal-title fw-bold"><i class="fa-solid fa-user-plus me-2"></i>Thêm học sinh mới</h6>
+        <h6 class="modal-title fw-bold"><i class="fa-solid fa-user-plus me-2"></i>Thêm học sinh mới (1 hoặc nhiều học sinh)</h6>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
-        <div class="mb-3">
-          <label class="form-label fw-semibold">Họ và Tên *</label>
-          <input type="text" id="newHoTen" class="form-control" placeholder="VD: Nguyễn Minh Anh">
-        </div>
-        <div class="row g-2 mb-3">
-          <div class="col-4">
-            <label class="form-label fw-semibold">Thế hệ (2K) *</label>
-            <input type="text" id="newTheHe" class="form-control fw-bold text-uppercase" list="listTheHe" placeholder="VD: 2K10">
-            <datalist id="listTheHe">
-              <option value="2K8">
-              <option value="2K9">
-              <option value="2K10">
-              <option value="2K11">
-              <option value="2K12">
-              <option value="2K13">
-            </datalist>
-          </div>
-          <div class="col-4">
-            <label class="form-label fw-semibold">Khối *</label>
-            <select id="newKhoi" class="form-select">
+        <!-- Thanh thiết lập mặc định cho dòng mới -->
+        <div class="p-2 px-3 mb-3 rounded border bg-light d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="small fw-bold text-muted">Mặc định dòng mới:</span>
+            <input type="text" id="defTheHe" class="form-control form-control-sm text-uppercase fw-bold" style="width: 90px;" list="listTheHe" value="2K10" placeholder="2K...">
+            <select id="defKhoi" class="form-select form-select-sm" style="width: 110px;">
               <option value="Khối 10">Khối 10</option>
               <option value="Khối 11">Khối 11</option>
               <option value="Khối 12">Khối 12</option>
             </select>
+            <input type="number" id="defHocPhi" class="form-control form-control-sm" style="width: 115px;" value="400000" step="50000">
           </div>
-          <div class="col-4">
-            <label class="form-label fw-semibold">Học phí (đ)</label>
-            <input type="number" id="newHocPhi" class="form-control" value="400000" step="50000">
-          </div>
+          <button type="button" class="btn btn-sm btn-outline-primary fw-semibold" onclick="appendNewStudentRow()">
+            <i class="fa-solid fa-plus me-1"></i>Thêm dòng
+          </button>
         </div>
-        <div class="mb-3">
-          <label class="form-label fw-semibold">Phải đóng tháng này (đ) <small class="text-muted">(nếu vào giữa tháng)</small></label>
-          <input type="number" id="newPhaiDongThangNay" class="form-control" placeholder="Để trống = bằng học phí chuẩn" step="50000">
+
+        <datalist id="listTheHe">
+          <option value="2K8"><option value="2K9"><option value="2K10">
+          <option value="2K11"><option value="2K12"><option value="2K13">
+        </datalist>
+
+        <div class="table-responsive border rounded">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 40px;" class="text-center">#</th>
+                <th style="min-width: 190px;">Họ và Tên *</th>
+                <th style="width: 100px;">Thế hệ *</th>
+                <th style="width: 120px;">Khối *</th>
+                <th style="width: 125px;">Học phí chuẩn</th>
+                <th style="width: 135px;">Phải đóng tháng này</th>
+                <th style="min-width: 140px;">Ghi chú</th>
+                <th style="width: 42px;"></th>
+              </tr>
+            </thead>
+            <tbody id="batchAddTbody"></tbody>
+          </table>
         </div>
-        <div class="mb-3">
-          <label class="form-label fw-semibold">Ghi chú</label>
-          <input type="text" id="newGhiChu" class="form-control" placeholder="Ca học / SĐT phụ huynh...">
-        </div>
-        <div class="form-check">
+
+        <div class="form-check mt-3">
           <input class="form-check-input" type="checkbox" id="chkAddCurrentMonth" checked>
-          <label class="form-check-label fw-semibold" for="chkAddCurrentMonth">Thêm ngay vào tháng đang xem</label>
+          <label class="form-check-label fw-semibold" for="chkAddCurrentMonth">Thêm ngay tất cả vào tháng đang xem</label>
         </div>
       </div>
-      <div class="modal-footer border-0">
-        <button class="btn btn-light border" data-bs-dismiss="modal">Hủy</button>
-        <button class="btn text-white fw-bold" style="background: var(--primary);" id="btnConfirmAdd" onclick="submitNewStudent()">Lưu học sinh</button>
+      <div class="modal-footer border-0 d-flex justify-content-between">
+        <small class="text-muted">Để trống "Phải đóng tháng này" = tự lấy bằng Học phí chuẩn.</small>
+        <div class="d-flex gap-2">
+          <button class="btn btn-light border" data-bs-dismiss="modal">Hủy</button>
+          <button class="btn text-white fw-bold" style="background: var(--primary);" id="btnConfirmAdd" onclick="submitNewStudent()">Lưu danh sách</button>
+        </div>
       </div>
     </div>
   </div>
 </div>
 
+<!-- MODAL CHỈNH SỬA THÔNG TIN HỌC SINH GỐC -->
+<div class="modal fade" id="editMasterModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow" style="border-radius: 14px;">
+      <div class="modal-header text-white" style="background: var(--primary);">
+        <h6 class="modal-title fw-bold"><i class="fa-solid fa-user-pen me-2"></i>Chỉnh sửa Học sinh gốc</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="emMaHS">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Mã HS</label>
+          <input type="text" id="emMaHSDisplay" class="form-control bg-light fw-bold" readonly>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Họ và Tên *</label>
+          <input type="text" id="emHoTen" class="form-control">
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label fw-semibold">Khối</label>
+            <select id="emKhoi" class="form-select">
+              <option value="Khối 10">Khối 10</option>
+              <option value="Khối 11">Khối 11</option>
+              <option value="Khối 12">Khối 12</option>
+              <option value="Sinh viên">Sinh viên</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold">Học phí chuẩn (đ)</label>
+            <input type="number" id="emHocPhi" class="form-control fw-bold" step="50000">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Trạng thái</label>
+          <select id="emTrangThai" class="form-select">
+            <option value="Đang học">Đang học</option>
+            <option value="Đã nghỉ">Đã nghỉ</option>
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label fw-semibold">Ghi chú</label>
+          <input type="text" id="emGhiChu" class="form-control" placeholder="Ca học / SĐT phụ huynh...">
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-light border" data-bs-dismiss="modal">Hủy</button>
+        <button class="btn text-white fw-bold" style="background: var(--primary);" id="btnSaveMaster" onclick="submitEditMaster()">Lưu thay đổi</button>
+      </div>
+    </div>
+  </div>
+</div>
 <!-- MODAL SỬA TIỀN ĐÓNG / GHI CHÚ -->
 <div class="modal fade" id="editPaymentModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
@@ -614,7 +1016,7 @@
         <canvas id="receiptCanvas" class="d-none"></canvas>
       </div>
       <div class="modal-footer border-0 d-flex justify-content-between flex-wrap gap-2">
-        <small class="text-muted fw-semibold">Độ phân giải: 2160 × 3000 px (4K PNG)</small>
+       <small class="text-muted fw-semibold">Độ phân giải: 2160 × 2680 px (4K PNG)</small>
         <div class="d-flex gap-2">
           <button class="btn btn-light border" data-bs-dismiss="modal">Đóng</button>
           <button class="btn btn-outline-primary fw-semibold" onclick="copyReceiptImage()">
@@ -634,7 +1036,7 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
 <script>
-  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwLVbsgxKkvfjAbpQuujB7r05jdBa6lO1u3awuHIwg4J52R4OluxFoCK4S-h4jDrXMVjQ/exec';
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyd7NL43-qbi1jIyizI9ztH6K_KFF9o2J9jzHcKe3BqHMO3b736ueCUfrCGYontusA/exec';
 
   // === DỮ LIỆU LƯU RAM (CHỈ TẢI 1 LẦN DUY NHẤT) ===
   let termsList = [];
@@ -1055,50 +1457,314 @@
     $('#tuitionTbody').html(html);
   }
 
-  // === ĐIỂM DANH TỪNG BUỔI ===
-  function openSessionModal(maHS, buoiIdx) {
+ // === ĐIỂM DANH CHI TIẾT (NHIỀU BUỔI CÙNG LÚC) ===
+  let tempSessions = [];
+  let selectedSessionIdxs = new Set();
+  let focusedSessionIdx = 0;
+
+  function getTodayISO() {
+    const d = new Date();
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  }
+
+  function isoToDDMM(iso) {
+    if (!iso || !iso.includes('-')) return '';
+    const p = iso.split('-');
+    return `${p[2]}/${p[1]}`;
+  }
+
+  function getFilteredTuitionRecords() {
+    const q = $('#searchTuition').val().trim().toLowerCase();
+    const khoi = $('#filterKhoi').val();
+    const status = $('#filterStatus').val();
+    return tuitionRecords.filter(r =>
+      (!q || r.hoTen.toLowerCase().includes(q) || r.maHS.toLowerCase().includes(q)) &&
+      (!khoi || r.khoi === khoi) &&
+      (!status || r.trangThai === status)
+    );
+  }
+
+  function openSessionModal(maHS, buoiIdx = 0) {
+    loadStudentIntoSessionModal(maHS, buoiIdx);
+    const modalEl = document.getElementById('sessionModal');
+    const instance = bootstrap.Modal.getOrCreateInstance(modalEl);
+    instance.show();
+  }
+
+  function loadStudentIntoSessionModal(maHS, buoiIdx = 0) {
     const rec = tuitionRecords.find(r => r.maHS === maHS);
     if (!rec) return;
+
+    focusedSessionIdx = Number(buoiIdx) || 0;
+    tempSessions = Array.from({ length: 8 }, (_, i) => String(rec.buoi[i] || '').trim());
+    selectedSessionIdxs = new Set([focusedSessionIdx]);
+
+    const filtered = getFilteredTuitionRecords();
+    const curPos = filtered.findIndex(x => x.maHS === maHS);
+
     $('#sesMaHS').val(maHS);
-    $('#sesIndex').val(buoiIdx);
-    $('#sesModalTitle').text(`Buổi ${buoiIdx + 1} — Tháng số ${pad2(currentThangThu)}`);
-    $('#sesModalStudent').text(`${rec.hoTen} (${rec.khoi})`);
+    $('#sesModalTitle').text(`Bảng Điểm Danh — ${HK_NAMES[currentHocKy] || currentHocKy} · Tháng số ${pad2(currentThangThu)}`);
+    $('#sesModalStudent').text(`${rec.hoTen} (${rec.maHS}) • ${rec.khoi}`);
     $('#todayLabel').text(getTodayDDMM());
-    $('#sesDatePicker').val('');
-    $('#sesCustomText').val(rec.buoi[buoiIdx] || '');
-    new bootstrap.Modal('#sessionModal').show();
+    $('#bulkDatePicker').val(getTodayISO());
+    $('#autoStartDate').val(getTodayISO());
+
+    // Điều hướng HS trước / sau
+    $('#sesStudentIndexLabel').text(curPos >= 0 ? `${curPos + 1}/${filtered.length}` : '1/1');
+    $('#btnPrevStudent').prop('disabled', curPos <= 0);
+    $('#btnNextStudent').prop('disabled', curPos < 0 || curPos >= filtered.length - 1);
+    $('#btnSaveAndNext').prop('disabled', curPos < 0 || curPos >= filtered.length - 1);
+
+    // Thông tin học sinh & học phí
+    $('#attSumName').text(rec.hoTen);
+    $('#attSumKhoi').text(rec.khoi);
+    $('#attSumMeta').text(
+      `Mã HS: ${rec.maHS} • Phải đóng: ${fmtMoney(rec.phaiDong)} • Đã đóng: ${fmtMoney(rec.daDong)}` +
+      (rec.ghiChu ? ` • Ghi chú: ${rec.ghiChu}` : '')
+    );
+
+    let stClass = 'st-unpaid';
+    if (rec.trangThai === 'Đã đóng') stClass = 'st-done';
+    else if (rec.trangThai === 'Đóng thiếu') stClass = 'st-partial';
+    else if (rec.trangThai === 'Miễn phí') stClass = 'st-free';
+    $('#attSumPayBadge').attr('class', `badge-st ${stClass}`).text(rec.trangThai);
+    $('#attKpiDebt')
+      .text(fmtMoney(rec.conNo))
+      .attr('class', `kpi-num ${rec.conNo > 0 ? 'text-danger' : 'text-success'}`);
+
+    renderSessionGrid();
   }
 
-  function syncDateToText() {
-    const val = $('#sesDatePicker').val();
-    if (!val) return;
-    const p = val.split('-');
-    $('#sesCustomText').val(`${p[2]}/${p[1]}`);
+  function renderSessionGrid() {
+    let html = '';
+    for (let i = 0; i < 8; i++) {
+      const val = tempSessions[i] || '';
+      const isAbsent = val.toLowerCase() === 'x';
+      const isStudied = val !== '' && !isAbsent;
+      const isChecked = selectedSessionIdxs.has(i);
+      const isFocused = i === focusedSessionIdx;
+
+      const cardCls = [
+        'att-card',
+        isStudied ? 'is-studied' : (isAbsent ? 'is-absent' : ''),
+        isFocused ? 'is-focused' : ''
+      ].join(' ');
+
+      const badgeHtml = isStudied
+        ? `<span class="badge bg-success-subtle text-success fw-semibold">Đã học</span>`
+        : (isAbsent
+            ? `<span class="badge bg-danger-subtle text-danger fw-semibold">Nghỉ (x)</span>`
+            : `<span class="badge bg-light text-muted border fw-normal">Trống</span>`);
+
+      html += `
+        <div class="${cardCls}" id="attCard_${i}" onclick="focusSessionCard(${i})">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <input type="checkbox" class="form-check-input mt-0" ${isChecked ? 'checked' : ''}
+                onclick="event.stopPropagation(); toggleSelectSession(${i}, this.checked)">
+              <span class="att-card-num">${i + 1}</span>
+              <span class="fw-bold text-dark">Buổi ${i + 1}</span>
+              ${isFocused ? '<span class="badge bg-primary" style="font-size:10px;">Đang chọn</span>' : ''}
+            </div>
+            ${badgeHtml}
+          </div>
+
+          <div class="d-flex align-items-center gap-1">
+            <input type="text" class="form-control form-control-sm fw-bold" value="${val}"
+              placeholder="VD: ${getTodayDDMM()} hoặc x"
+              oninput="onSessionInputChange(${i}, this.value)"
+              onclick="event.stopPropagation(); focusSessionCard(${i})">
+
+            <button type="button" class="btn btn-sm btn-light border att-date-btn" title="Chọn ngày từ lịch" onclick="event.stopPropagation()">
+              <i class="fa-regular fa-calendar text-primary"></i>
+              <input type="date" onchange="onSessionDatePick(${i}, this.value)">
+            </button>
+
+            <button type="button" class="btn btn-sm btn-success" title="Học hôm nay (${getTodayDDMM()})"
+              onclick="event.stopPropagation(); setSingleSession(${i}, '${getTodayDDMM()}')">
+              <i class="fa-solid fa-check"></i>
+            </button>
+
+            <button type="button" class="btn btn-sm btn-outline-danger" title="Nghỉ học (x)"
+              onclick="event.stopPropagation(); setSingleSession(${i}, 'x')">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <button type="button" class="btn btn-sm btn-light border text-muted" title="Xóa buổi này"
+              onclick="event.stopPropagation(); setSingleSession(${i}, '')">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        </div>`;
+    }
+
+    $('#attSessionsGrid').html(html);
+    updateSessionSummaryUI();
   }
 
-  function applySessionValue(newVal) {
+  function updateSessionSummaryUI() {
+    let studied = 0, absent = 0;
+    tempSessions.forEach(v => {
+      const s = String(v || '').trim();
+      if (!s) return;
+      if (s.toLowerCase() === 'x') absent++;
+      else studied++;
+    });
+    const total = studied + absent;
+    const empty = 8 - total;
+
+    $('#attKpiTotal').text(`${total}/8`);
+    $('#attKpiStudied').text(studied);
+    $('#attKpiAbsent').text(absent);
+    $('#attKpiEmpty').text(empty);
+    $('#attProgressStudied').css('width', `${(studied / 8) * 100}%`);
+    $('#attProgressAbsent').css('width', `${(absent / 8) * 100}%`);
+    $('#attSelectedCountBadge').text(`Đã chọn: ${selectedSessionIdxs.size}`);
+  }
+
+  function focusSessionCard(idx) {
+    focusedSessionIdx = idx;
+    $('.att-card').removeClass('is-focused');
+    $(`#attCard_${idx}`).addClass('is-focused');
+  }
+
+  function toggleSelectSession(idx, checked) {
+    if (checked) selectedSessionIdxs.add(idx);
+    else selectedSessionIdxs.delete(idx);
+    $('#attSelectedCountBadge').text(`Đã chọn: ${selectedSessionIdxs.size}`);
+  }
+
+  function selectSessionsMode(mode) {
+    selectedSessionIdxs.clear();
+    for (let i = 0; i < 8; i++) {
+      if (mode === 'all') selectedSessionIdxs.add(i);
+      else if (mode === 'empty' && !String(tempSessions[i] || '').trim()) selectedSessionIdxs.add(i);
+    }
+    renderSessionGrid();
+  }
+
+  function onSessionInputChange(idx, val) {
+    tempSessions[idx] = String(val || '').trim();
+    const card = $(`#attCard_${idx}`);
+    const s = tempSessions[idx];
+    card.removeClass('is-studied is-absent');
+    if (s.toLowerCase() === 'x') card.addClass('is-absent');
+    else if (s !== '') card.addClass('is-studied');
+    updateSessionSummaryUI();
+  }
+
+  function onSessionDatePick(idx, isoVal) {
+    const ddmm = isoToDDMM(isoVal);
+    if (!ddmm) return;
+    tempSessions[idx] = ddmm;
+    focusedSessionIdx = idx;
+    renderSessionGrid();
+  }
+
+  function setSingleSession(idx, val) {
+    tempSessions[idx] = val;
+    focusedSessionIdx = idx;
+    renderSessionGrid();
+  }
+
+  function applyBulkSession(mode) {
+    if (selectedSessionIdxs.size === 0) {
+      showToast('Hãy tick chọn ít nhất 1 buổi trước khi áp dụng hàng loạt!', 'error');
+      return;
+    }
+    let val = '';
+    if (mode === 'today') val = getTodayDDMM();
+    else if (mode === 'x') val = 'x';
+    else if (mode === 'date') {
+      val = isoToDDMM($('#bulkDatePicker').val());
+      if (!val) { showToast('Vui lòng chọn ngày ở ô lịch!', 'error'); return; }
+    } else if (mode === 'clear') val = '';
+
+    selectedSessionIdxs.forEach(idx => { tempSessions[idx] = val; });
+    renderSessionGrid();
+  }
+
+  function toggleWeekdayChip(el) {
+    $(el).toggleClass('active');
+  }
+
+  function setWeekdayPreset(daysArr) {
+    $('#weekdayChips .weekday-chip').removeClass('active');
+    daysArr.forEach(d => $(`#weekdayChips .weekday-chip[data-day="${d}"]`).addClass('active'));
+  }
+
+  function autoFillSchedule() {
+    const startISO = $('#autoStartDate').val();
+    if (!startISO) { showToast('Vui lòng chọn ngày bắt đầu!', 'error'); return; }
+
+    const days = $('#weekdayChips .weekday-chip.active').map(function() {
+      return Number($(this).data('day'));
+    }).get();
+
+    if (days.length === 0) {
+      showToast('Hãy chọn ít nhất 1 thứ trong tuần (VD: T2, T5)!', 'error');
+      return;
+    }
+
+    const emptyIdxs = [];
+    for (let i = 0; i < 8; i++) {
+      if (!String(tempSessions[i] || '').trim()) emptyIdxs.push(i);
+    }
+    if (emptyIdxs.length === 0) {
+      showToast('Cả 8 buổi đều đã có dữ liệu!', 'error');
+      return;
+    }
+
+    const parts = startISO.split('-').map(Number);
+    const curDate = new Date(parts[0], parts[1] - 1, parts[2]);
+    let filled = 0;
+    let guard = 0;
+
+    while (filled < emptyIdxs.length && guard < 120) {
+      if (days.includes(curDate.getDay())) {
+        const targetIdx = emptyIdxs[filled];
+        tempSessions[targetIdx] = `${pad2(curDate.getDate())}/${pad2(curDate.getMonth() + 1)}`;
+        filled++;
+      }
+      curDate.setDate(curDate.getDate() + 1);
+      guard++;
+    }
+
+    renderSessionGrid();
+    showToast(`Đã tự động điền ${filled} buổi trống theo lịch!`);
+  }
+
+  function navigateSessionStudent(delta) {
+    const filtered = getFilteredTuitionRecords();
+    const curMaHS = $('#sesMaHS').val();
+    const idx = filtered.findIndex(x => x.maHS === curMaHS);
+    const nextIdx = idx + delta;
+    if (nextIdx >= 0 && nextIdx < filtered.length) {
+      const nextRec = filtered[nextIdx];
+      const firstEmpty = nextRec.buoi.findIndex(b => !String(b || '').trim());
+      loadStudentIntoSessionModal(nextRec.maHS, firstEmpty >= 0 ? firstEmpty : 0);
+    }
+  }
+
+  function saveAllSessions(moveNext) {
     const maHS = $('#sesMaHS').val();
-    const idx = Number($('#sesIndex').val());
     const rec = tuitionRecords.find(r => r.maHS === maHS);
     if (!rec) return;
 
-    rec.buoi[idx] = String(newVal || '').trim();
-    rec.soBuoi = rec.buoi.filter(b => String(b).trim() !== '').length;
+    rec.buoi = tempSessions.map(v => String(v || '').trim());
+    rec.soBuoi = rec.buoi.filter(b => b !== '').length;
 
-    bootstrap.Modal.getInstance(document.getElementById('sessionModal')).hide();
     renderTuitionTable();
-
     postGAS({ action: 'saveTuitionRow', ...rec }, function() {
-      showToast(`Đã lưu Buổi ${idx + 1} (${rec.buoi[idx] || 'Đã xóa'})`);
+      showToast(`Đã lưu điểm danh ${rec.hoTen} (${rec.soBuoi}/8 buổi)`);
     });
-  }
 
-  function quickSetSession(mode) {
-    if (mode === 'today') applySessionValue(getTodayDDMM());
-    else if (mode === 'x') applySessionValue('x');
-    else applySessionValue('');
+    if (moveNext) {
+      navigateSessionStudent(1);
+    } else {
+      bootstrap.Modal.getInstance(document.getElementById('sessionModal')).hide();
+    }
   }
-  function saveCustomSession() { applySessionValue($('#sesCustomText').val()); }
 
   // === THU TIỀN ===
   function payFull(maHS) {
@@ -1124,24 +1790,7 @@
     new bootstrap.Modal('#editPaymentModal').show();
   }
 
-  function submitEditPayment() {
-    const maHS = $('#editMaHS').val();
-    const rec = tuitionRecords.find(r => r.maHS === maHS);
-    if (!rec) return;
-    rec.phaiDong = Number($('#editPhaiDong').val()) || 0;
-    rec.daDong = Number($('#editDaDong').val()) || 0;
-    rec.ghiChu = $('#editGhiChu').val().trim();
-    rec.conNo = Math.max(0, rec.phaiDong - rec.daDong);
-    rec.trangThai = rec.phaiDong === 0 ? 'Miễn phí' : (rec.daDong >= rec.phaiDong ? 'Đã đóng' : (rec.daDong > 0 ? 'Đóng thiếu' : 'Chưa đóng'));
-
-    bootstrap.Modal.getInstance(document.getElementById('editPaymentModal')).hide();
-    renderTuitionTable();
-    postGAS({ action: 'saveTuitionRow', ...rec }, function(res) {
-      rec.ngayDong = res.ngayDong;
-      renderTuitionTable();
-      showToast('Đã lưu cập nhật!');
-    });
-  }
+ 
 
   function copyZaloMsg(maHS) {
     const r = tuitionRecords.find(x => x.maHS === maHS);
@@ -1181,40 +1830,133 @@
     new bootstrap.Modal('#addStudentModal').show();
   }
 
-  function submitNewStudent() {
-    const hoTen = $('#newHoTen').val().trim();
-    const theHe = $('#newTheHe').val().trim().toUpperCase();
-    if (!hoTen) { alert('Vui lòng nhập họ tên!'); return; }
-    if (!theHe) { alert('Vui lòng nhập Thế hệ (VD: 2K9, 2K10, 2K11...)!'); $('#newTheHe').focus(); return; }
+function submitEditPayment() {
+    const maHS = $('#editMaHS').val();
+    const rec = tuitionRecords.find(r => r.maHS === maHS);
+    if (!rec) return;
+    rec.phaiDong = Number($('#editPhaiDong').val()) || 0;
+    rec.daDong = Number($('#editDaDong').val()) || 0;
+    rec.ghiChu = $('#editGhiChu').val().trim();
+    rec.conNo = Math.max(0, rec.phaiDong - rec.daDong);
+    rec.trangThai = rec.phaiDong === 0 ? 'Miễn phí' : (rec.daDong >= rec.phaiDong ? 'Đã đóng' : (rec.daDong > 0 ? 'Đóng thiếu' : 'Chưa đóng'));
 
-    $('#btnConfirmAdd').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>Đang tạo...');
-    showLoader('Đang tạo học sinh mới...', `Lưu ${hoTen} (${theHe}) vào Google Sheets`);
+    bootstrap.Modal.getInstance(document.getElementById('editPaymentModal')).hide();
+    renderTuitionTable();
+    postGAS({ action: 'saveTuitionRow', ...rec }, function(res) {
+      rec.ngayDong = res.ngayDong;
+      if (res.masterUpdated) {
+        const ms = masterStudents.find(x => x.maHS === maHS);
+        if (ms) ms.hocPhiChuan = res.newMasterFee;
+        renderMasterTable();
+        showToast('Đã lưu cập nhật & tự động cập nhật học phí chuẩn ở DS gốc!');
+      } else {
+        showToast('Đã lưu cập nhật!');
+      }
+      renderTuitionTable();
+    });
+  }
+
+  // === THÊM 1 HOẶC NHIỀU HỌC SINH CÙNG LÚC ===
+  function openAddStudentModal() {
+    $('#batchAddTbody').html('');
+    appendNewStudentRow();
+    $('#chkAddCurrentMonth').prop('disabled', !(currentNamHoc && currentHocKy));
+    if (!(currentNamHoc && currentHocKy)) $('#chkAddCurrentMonth').prop('checked', false);
+    else $('#chkAddCurrentMonth').prop('checked', true);
+    new bootstrap.Modal('#addStudentModal').show();
+  }
+
+  function appendNewStudentRow() {
+    const theHe = $('#defTheHe').val().trim().toUpperCase() || '2K10';
+    const khoi = $('#defKhoi').val() || 'Khối 10';
+    const hocPhi = Number($('#defHocPhi').val()) || 400000;
+    const idx = $('#batchAddTbody tr').length + 1;
+
+    const rowHtml = `
+      <tr>
+        <td class="text-center text-muted fw-semibold row-stt">${idx}</td>
+        <td><input type="text" class="form-control form-control-sm inp-hoten" placeholder="Nguyễn Văn A"></td>
+        <td><input type="text" class="form-control form-control-sm fw-bold text-uppercase inp-thehe" list="listTheHe" value="${theHe}"></td>
+        <td>
+          <select class="form-select form-select-sm inp-khoi">
+            <option value="Khối 10" ${khoi === 'Khối 10' ? 'selected' : ''}>Khối 10</option>
+            <option value="Khối 11" ${khoi === 'Khối 11' ? 'selected' : ''}>Khối 11</option>
+            <option value="Khối 12" ${khoi === 'Khối 12' ? 'selected' : ''}>Khối 12</option>
+          </select>
+        </td>
+        <td><input type="number" class="form-control form-control-sm inp-hocphi" value="${hocPhi}" step="50000"></td>
+        <td><input type="number" class="form-control form-control-sm inp-phaidong" placeholder="Bằng chuẩn" step="50000"></td>
+        <td><input type="text" class="form-control form-control-sm inp-ghichu" placeholder="Ghi chú..."></td>
+        <td class="text-center">
+          <button type="button" class="btn btn-sm btn-light border text-danger" onclick="removeBatchRow(this)" title="Xóa dòng">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </td>
+      </tr>`;
+    $('#batchAddTbody').append(rowHtml);
+  }
+
+  function removeBatchRow(btn) {
+    if ($('#batchAddTbody tr').length <= 1) return;
+    $(btn).closest('tr').remove();
+    $('#batchAddTbody tr').each(function(i) {
+      $(this).find('.row-stt').text(i + 1);
+    });
+  }
+
+  function submitNewStudent() {
+    const students = [];
+    let hasError = false;
+
+    $('#batchAddTbody tr').each(function() {
+      const hoTen = $(this).find('.inp-hoten').val().trim();
+      const theHe = $(this).find('.inp-thehe').val().trim().toUpperCase();
+      if (!hoTen) return; // Bỏ qua dòng trống
+      if (!theHe) {
+        alert(`Vui lòng nhập Thế hệ (2K...) cho em "${hoTen}"!`);
+        hasError = true;
+        return false;
+      }
+      students.push({
+        hoTen: hoTen,
+        theHe: theHe,
+        khoi: $(this).find('.inp-khoi').val(),
+        hocPhiChuan: Number($(this).find('.inp-hocphi').val()) || 400000,
+        phaiDongThangNay: $(this).find('.inp-phaidong').val().trim(),
+        ghiChu: $(this).find('.inp-ghichu').val().trim()
+      });
+    });
+
+    if (hasError) return;
+    if (students.length === 0) {
+      alert('Vui lòng nhập ít nhất 1 học sinh!');
+      return;
+    }
+
+    $('#btnConfirmAdd').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>Đang lưu...');
+    showLoader(`Đang tạo ${students.length} học sinh mới...`, 'Lưu vào Google Sheets');
 
     postGAS({
-      action: 'addStudent',
-      hoTen: hoTen,
-      theHe: theHe,
-      khoi: $('#newKhoi').val(),
-      hocPhiChuan: Number($('#newHocPhi').val()) || 400000,
-      phaiDongThangNay: $('#newPhaiDongThangNay').val(),
-      ghiChu: $('#newGhiChu').val().trim(),
+      action: 'addStudentsBatch',
+      students: students,
       namHoc: currentNamHoc,
       hocKy: currentHocKy,
       thangThu: currentThangThu,
       addToCurrentMonth: $('#chkAddCurrentMonth').is(':checked') && Boolean(currentNamHoc && currentHocKy)
     }, function(res) {
-      if (res.student) masterStudents.push(res.student);
-      if (res.record) allTuitionRecords.push(res.record);
+      if (Array.isArray(res.students)) masterStudents.push(...res.students);
+      if (Array.isArray(res.records)) allTuitionRecords.push(...res.records);
       bootstrap.Modal.getInstance(document.getElementById('addStudentModal')).hide();
       syncCurrentView();
       renderMasterTable();
       showToast(res.message);
     }, function() {
-      $('#btnConfirmAdd').prop('disabled', false).text('Lưu học sinh');
+      $('#btnConfirmAdd').prop('disabled', false).text('Lưu danh sách');
       hideLoader();
     });
   }
 
+  // === BẢNG & CHỈNH SỬA HỌC SINH GỐC ===
   function renderMasterTable() {
     const q = $('#searchMaster').val().trim().toLowerCase();
     const khoi = $('#filterMasterKhoi').val();
@@ -1238,7 +1980,10 @@
           <td><span class="badge-st ${isActive ? 'st-done' : 'st-unpaid'}">${s.trangThai}</span></td>
           <td><small>Vào: ${s.kyBatDau || '-'}${s.kyNghi ? '<br>Nghỉ: ' + s.kyNghi : ''}</small></td>
           <td><small>${s.ghiChu || ''}</small></td>
-          <td class="text-center">
+          <td class="text-center text-nowrap">
+            <button class="btn btn-sm btn-light border me-1" onclick="openEditMasterModal('${s.maHS}')" title="Chỉnh sửa thông tin">
+              <i class="fa-solid fa-pen"></i>
+            </button>
             <button class="btn btn-sm ${isActive ? 'btn-outline-danger' : 'btn-outline-success'} fw-semibold" onclick="toggleMasterStatus('${s.maHS}')">
               ${isActive ? '<i class="fa-solid fa-user-slash me-1"></i>Cho nghỉ' : '<i class="fa-solid fa-user-check me-1"></i>Học lại'}
             </button>
@@ -1247,6 +1992,49 @@
     });
     $('#masterTbody').html(html || '<tr><td colspan="8" class="text-center py-4 text-muted">Không có dữ liệu.</td></tr>');
   }
+
+  function openEditMasterModal(maHS) {
+    const s = masterStudents.find(x => x.maHS === maHS);
+    if (!s) return;
+    $('#emMaHS').val(s.maHS);
+    $('#emMaHSDisplay').val(s.maHS);
+    $('#emHoTen').val(s.hoTen);
+    $('#emKhoi').val(s.khoi);
+    $('#emHocPhi').val(s.hocPhiChuan);
+    $('#emTrangThai').val(s.trangThai);
+    $('#emGhiChu').val(s.ghiChu || '');
+    new bootstrap.Modal('#editMasterModal').show();
+  }
+
+  function submitEditMaster() {
+    const maHS = $('#emMaHS').val();
+    const s = masterStudents.find(x => x.maHS === maHS);
+    if (!s) return;
+
+    const hoTen = $('#emHoTen').val().trim();
+    if (!hoTen) { alert('Họ và Tên không được để trống!'); return; }
+
+    const nextStatus = $('#emTrangThai').val();
+    const kyNow = currentNamHoc ? `${currentNamHoc} - ${currentHocKy} - T${pad2(currentThangThu)}` : '';
+
+    s.hoTen = hoTen;
+    s.khoi = $('#emKhoi').val();
+    s.hocPhiChuan = Number($('#emHocPhi').val()) || 0;
+    s.trangThai = nextStatus;
+    s.kyNghi = nextStatus === 'Đã nghỉ' ? (s.kyNghi || kyNow) : '';
+    s.ghiChu = $('#emGhiChu').val().trim();
+
+    $('#btnSaveMaster').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>Đang lưu...');
+    postGAS({ action: 'updateStudentMaster', ...s }, function(res) {
+      bootstrap.Modal.getInstance(document.getElementById('editMasterModal')).hide();
+      renderMasterTable();
+      renderTuitionTable();
+      showToast(res.message);
+    }, function() {
+      $('#btnSaveMaster').prop('disabled', false).text('Lưu thay đổi');
+    });
+  }
+  
 
   function toggleMasterStatus(maHS) {
     const s = masterStudents.find(x => x.maHS === maHS);
@@ -1418,114 +2206,166 @@
     new bootstrap.Modal('#receiptModal').show();
   }
 
+function drawTopRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.lineTo(x + w, y + h);
+    ctx.lineTo(x, y + h);
+    ctx.lineTo(x, y + r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
   function drawReceipt4K(r) {
     const W = 2160;
-    const H = 3000;
+    const H = 2680;
     const canvas = document.getElementById('receiptCanvas');
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext('2d');
 
-    const hkText = HK_NAMES[currentHocKy] || currentHocKy;
-    const cycleText = `Tháng số ${pad2(currentThangThu)} • ${hkText} • Năm học ${currentNamHoc}`;
     const nowStr = new Date().toLocaleString('vi-VN', { hour12: false });
 
     // 1. Nền tổng thể
-    ctx.fillStyle = '#f1f5f9';
+    ctx.fillStyle = '#edf2f7';
     ctx.fillRect(0, 0, W, H);
 
-    // 2. Khung hóa đơn chính
-    const pad = 90;
+    // 2. Khung biên lai chính
+    const pad = 85;
     const cardX = pad, cardY = pad, cardW = W - pad * 2, cardH = H - pad * 2;
     ctx.save();
-    ctx.shadowColor = 'rgba(15, 23, 42, 0.12)';
-    ctx.shadowBlur = 50;
-    ctx.shadowOffsetY = 18;
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
+    ctx.shadowBlur = 55;
+    ctx.shadowOffsetY = 20;
     drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 48);
     ctx.fillStyle = '#ffffff';
     ctx.fill();
     ctx.restore();
 
-    // 3. Header xanh học thuật
+    // 3. Header xanh học thuật mượt (không bị đường cắt ngang)
+    const headerH = 410;
     ctx.save();
-    drawRoundedRect(ctx, cardX, cardY, cardW, 400, 48);
+    drawTopRoundedRect(ctx, cardX, cardY, cardW, headerH, 48);
     ctx.clip();
-    const grad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + 400);
-    grad.addColorStop(0, '#0f4c81');
-    grad.addColorStop(1, '#1d6fa5');
+
+    const grad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + headerH);
+    grad.addColorStop(0, '#0a3358');
+    grad.addColorStop(0.55, '#0f4c81');
+    grad.addColorStop(1, '#1b6ca8');
     ctx.fillStyle = grad;
-    ctx.fillRect(cardX, cardY, cardW, 400);
-    ctx.restore();
-    ctx.fillStyle = '#0f4c81';
-    ctx.fillRect(cardX, cardY + 340, cardW, 60);
+    ctx.fillRect(cardX, cardY, cardW, headerH);
 
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    ctx.font = '700 42px Inter, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('ANH DUY ACADEMY', W / 2, cardY + 125);
-
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '800 84px Inter, sans-serif';
-    ctx.fillText('BIÊN LAI HỌC PHÍ', W / 2, cardY + 235);
-
-    // Badge kỳ học
-    drawRoundedRect(ctx, W / 2 - 580, cardY + 280, 1160, 82, 41);
-    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    // Họa tiết vòng tròn mờ tạo chiều sâu
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+    ctx.beginPath();
+    ctx.arc(cardX + cardW - 120, cardY + 60, 260, 0, Math.PI * 2);
     ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cardX + 140, cardY + headerH + 20, 220, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Thanh nhấn mảnh màu ngọc lục bảo ở đáy header
+    ctx.fillStyle = '#10b981';
+    ctx.fillRect(cardX, cardY + headerH - 10, cardW, 10);
+    ctx.restore();
+
+    // Chữ thương hiệu & tiêu đề
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.font = '700 40px Inter, sans-serif';
+    ctx.fillText('HỌC TOÁN CÙNG ANH DUY ACADEMY', W / 2, cardY + 115);
+
     ctx.fillStyle = '#ffffff';
-    ctx.font = '600 40px Inter, sans-serif';
-    ctx.fillText(cycleText, W / 2, cardY + 335);
+    ctx.font = '800 88px Inter, sans-serif';
+    ctx.fillText('BIÊN LAI HỌC PHÍ', W / 2, cardY + 230);
+
+    // Badge Năm học
+    const pillW = 680, pillH = 78;
+    const pillX = (W - pillW) / 2, pillY = cardY + 278;
+    drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 39);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 40px Inter, sans-serif';
+    ctx.fillText(`Năm học ${currentNamHoc}`, W / 2, pillY + 53);
 
     // 4. Thông tin học sinh
-    const innerX = cardX + 90;
-    const innerW = cardW - 180;
-    let curY = cardY + 475;
+    const innerX = cardX + 85;
+    const innerW = cardW - 170;
+    let curY = cardY + 470;
+    const infoH = 270;
 
-    drawRoundedRect(ctx, innerX, curY, innerW, 270, 28);
+    drawRoundedRect(ctx, innerX, curY, innerW, infoH, 28);
     ctx.fillStyle = '#f8fafc';
     ctx.fill();
     ctx.lineWidth = 3;
     ctx.strokeStyle = '#e2e8f0';
     ctx.stroke();
 
+    // Thanh nhấn trái cho thẻ thông tin học sinh
+    ctx.save();
+    drawRoundedRect(ctx, innerX, curY, innerW, infoH, 28);
+    ctx.clip();
+    ctx.fillStyle = '#0f4c81';
+    ctx.fillRect(innerX, curY, 16, infoH);
+    ctx.restore();
+
     ctx.textAlign = 'left';
     ctx.fillStyle = '#64748b';
-    ctx.font = '600 34px Inter, sans-serif';
-    ctx.fillText('HỌ VÀ TÊN HỌC SINH', innerX + 55, curY + 72);
+    ctx.font = '700 32px Inter, sans-serif';
+    ctx.fillText('HỌ VÀ TÊN HỌC SINH', innerX + 60, curY + 68);
 
     ctx.fillStyle = '#0f172a';
-    ctx.font = '800 62px Inter, sans-serif';
-    ctx.fillText(r.hoTen, innerX + 55, curY + 150);
+    ctx.font = '800 64px Inter, sans-serif';
+    ctx.fillText(r.hoTen, innerX + 60, curY + 150);
 
     ctx.fillStyle = '#475569';
     ctx.font = '600 38px Inter, sans-serif';
-    ctx.fillText(`Mã HS: ${r.maHS}   •   ${r.khoi}`, innerX + 55, curY + 220);
+    ctx.fillText(`Mã HS: ${r.maHS}   •   ${r.khoi}   •   Tháng số ${pad2(currentThangThu)}`, innerX + 60, curY + 218);
 
-    // Số buổi bên phải
+    // Tổng số buổi bên phải
     const absentCnt = r.buoi.filter(b => String(b || '').trim().toLowerCase() === 'x').length;
     ctx.textAlign = 'right';
     ctx.fillStyle = '#64748b';
-    ctx.font = '600 34px Inter, sans-serif';
-    ctx.fillText('TỔNG SỐ BUỔI', innerX + innerW - 55, curY + 72);
+    ctx.font = '700 32px Inter, sans-serif';
+    ctx.fillText('TỔNG SỐ BUỔI', innerX + innerW - 55, curY + 68);
 
     ctx.fillStyle = '#0f4c81';
     ctx.font = '800 68px Inter, sans-serif';
-    ctx.fillText(`${r.soBuoi}/8 buổi`, innerX + innerW - 55, curY + 155);
+    ctx.fillText(`${r.soBuoi}/8 buổi`, innerX + innerW - 55, curY + 152);
 
-    ctx.fillStyle = absentCnt > 0 ? '#dc2626' : '#10b981';
-    ctx.font = '600 34px Inter, sans-serif';
-    ctx.fillText(absentCnt > 0 ? `(Có ${absentCnt} buổi nghỉ x)` : 'Đi học đầy đủ', innerX + innerW - 55, curY + 220);
+    let attLabel = 'Đi học đầy đủ';
+    let attColor = '#10b981';
+    if (r.soBuoi === 0) {
+      attLabel = 'Chưa điểm danh';
+      attColor = '#64748b';
+    } else if (absentCnt > 0) {
+      attLabel = `Có ${absentCnt} buổi nghỉ (x)`;
+      attColor = '#dc2626';
+    }
+    ctx.fillStyle = attColor;
+    ctx.font = '700 34px Inter, sans-serif';
+    ctx.fillText(attLabel, innerX + innerW - 55, curY + 218);
 
     // 5. Bảng chi tiết 8 buổi học (2 cột x 4 hàng)
-    curY += 340;
+    curY += infoH + 85;
+    drawRoundedRect(ctx, innerX, curY - 38, 12, 46, 6);
+    ctx.fillStyle = '#0f4c81';
+    ctx.fill();
+
     ctx.textAlign = 'left';
     ctx.fillStyle = '#0f4c81';
     ctx.font = '800 44px Inter, sans-serif';
-    ctx.fillText('CHI TIẾT ĐIỂM DANH CÁC BUỔI HỌC', innerX, curY);
+    ctx.fillText('CHI TIẾT ĐIỂM DANH CÁC BUỔI HỌC', innerX + 30, curY);
 
-    curY += 42;
-    const colGap = 36;
-    const rowGap = 28;
+    curY += 45;
+    const colGap = 34;
+    const rowGap = 26;
     const cellW = (innerW - colGap) / 2;
     const cellH = 128;
 
@@ -1553,36 +2393,53 @@
       ctx.lineWidth = 3;
       ctx.stroke();
 
+      // Huy hiệu số buổi tròn bên trái
+      const badgeR = 30;
+      ctx.beginPath();
+      ctx.arc(cx + 58, cy + cellH / 2, badgeR, 0, Math.PI * 2);
+      ctx.fillStyle = isEmpty ? '#e2e8f0' : (isAbsent ? '#fee2e2' : '#d1fae5');
+      ctx.fill();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isEmpty ? '#475569' : (isAbsent ? '#b91c1c' : '#065f46');
+      ctx.font = '800 32px Inter, sans-serif';
+      ctx.fillText(String(i + 1), cx + 58, cy + cellH / 2 + 11);
+
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#334155';
+      ctx.fillStyle = '#1e293b';
       ctx.font = '700 38px Inter, sans-serif';
-      ctx.fillText(`Buổi ${i + 1}`, cx + 40, cy + 78);
+      ctx.fillText(`Buổi ${i + 1}`, cx + 110, cy + 77);
 
       ctx.textAlign = 'right';
       if (isEmpty) {
         ctx.fillStyle = '#94a3b8';
         ctx.font = '500 36px Inter, sans-serif';
-        ctx.fillText('Chưa học', cx + cellW - 40, cy + 78);
+        ctx.fillText('Chưa học', cx + cellW - 40, cy + 77);
       } else if (isAbsent) {
         ctx.fillStyle = '#b91c1c';
         ctx.font = '700 38px Inter, sans-serif';
-        ctx.fillText('Nghỉ (x)', cx + cellW - 40, cy + 78);
+        ctx.fillText('Nghỉ (x)', cx + cellW - 40, cy + 77);
       } else {
         ctx.fillStyle = '#065f46';
         ctx.font = '700 40px Inter, sans-serif';
-        ctx.fillText(`Ngày ${val}`, cx + cellW - 40, cy + 78);
+        ctx.fillText(`Ngày ${val}`, cx + cellW - 40, cy + 77);
       }
     }
 
     // 6. Khối tổng kết học phí
-    curY += 4 * (cellH + rowGap) + 50;
+    curY += 4 * cellH + 3 * rowGap + 90;
+    drawRoundedRect(ctx, innerX, curY - 38, 12, 46, 6);
+    ctx.fillStyle = '#0f4c81';
+    ctx.fill();
+
     ctx.textAlign = 'left';
     ctx.fillStyle = '#0f4c81';
     ctx.font = '800 44px Inter, sans-serif';
-    ctx.fillText('TỔNG KẾT HỌC PHÍ', innerX, curY);
+    ctx.fillText('TỔNG KẾT HỌC PHÍ', innerX + 30, curY);
 
-    curY += 42;
-    drawRoundedRect(ctx, innerX, curY, innerW, 430, 28);
+    curY += 45;
+    const sumBoxH = 620;
+    drawRoundedRect(ctx, innerX, curY, innerW, sumBoxH, 28);
     ctx.fillStyle = '#f8fafc';
     ctx.fill();
     ctx.lineWidth = 3;
@@ -1590,8 +2447,7 @@
     ctx.stroke();
 
     const row1Y = curY + 95;
-    const row2Y = curY + 190;
-    const row3Y = curY + 315;
+    const row2Y = curY + 185;
 
     ctx.textAlign = 'left';
     ctx.fillStyle = '#475569';
@@ -1608,26 +2464,38 @@
     ctx.font = '800 48px Inter, sans-serif';
     ctx.fillText(fmtMoney(r.daDong), innerX + innerW - 55, row2Y);
 
+    // Đường kẻ đứt
     ctx.save();
     ctx.setLineDash([14, 12]);
     ctx.beginPath();
-    ctx.moveTo(innerX + 55, curY + 235);
-    ctx.lineTo(innerX + innerW - 55, curY + 235);
+    ctx.moveTo(innerX + 55, curY + 238);
+    ctx.lineTo(innerX + innerW - 55, curY + 238);
     ctx.strokeStyle = '#cbd5e1';
     ctx.lineWidth = 3;
     ctx.stroke();
     ctx.restore();
 
+    // Khung nổi bật cho số tiền còn lại
+    const totalBoxY = curY + 272;
+    const totalBoxH = 176;
+    drawRoundedRect(ctx, innerX + 45, totalBoxY, innerW - 90, totalBoxH, 22);
+    ctx.fillStyle = r.conNo > 0 ? '#fef2f2' : '#ecfdf5';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = r.conNo > 0 ? '#fecaca' : '#a7f3d0';
+    ctx.stroke();
+
     ctx.textAlign = 'left';
     ctx.fillStyle = '#0f172a';
-    ctx.font = '800 48px Inter, sans-serif';
-    ctx.fillText('Còn lại cần đóng:', innerX + 55, row3Y);
+    ctx.font = '800 46px Inter, sans-serif';
+    ctx.fillText('Còn lại cần đóng:', innerX + 85, totalBoxY + 106);
 
     ctx.textAlign = 'right';
-    ctx.fillStyle = r.conNo > 0 ? '#dc2626' : '#10b981';
-    ctx.font = '800 62px Inter, sans-serif';
-    ctx.fillText(fmtMoney(r.conNo), innerX + innerW - 55, row3Y);
+    ctx.fillStyle = r.conNo > 0 ? '#dc2626' : '#059669';
+    ctx.font = '800 66px Inter, sans-serif';
+    ctx.fillText(fmtMoney(r.conNo), innerX + innerW - 85, totalBoxY + 110);
 
+    // Badge trạng thái & ngày đóng
     const stColors = {
       'Đã đóng': { bg: '#dcfce7', fg: '#166534' },
       'Đóng thiếu': { bg: '#fef3c7', fg: '#92400e' },
@@ -1635,48 +2503,36 @@
       'Miễn phí': { bg: '#e0f2fe', fg: '#075985' }
     };
     const stc = stColors[r.trangThai] || stColors['Chưa đóng'];
-    drawRoundedRect(ctx, innerX + 55, curY + 345, 360, 62, 31);
+    const badgeY = curY + 492;
+    drawRoundedRect(ctx, innerX + 45, badgeY, 370, 72, 36);
     ctx.fillStyle = stc.bg;
     ctx.fill();
+
     ctx.textAlign = 'center';
     ctx.fillStyle = stc.fg;
-    ctx.font = '700 34px Inter, sans-serif';
-    ctx.fillText(r.trangThai.toUpperCase(), innerX + 235, curY + 388);
+    ctx.font = '800 34px Inter, sans-serif';
+    ctx.fillText(r.trangThai.toUpperCase(), innerX + 230, badgeY + 48);
 
     if (r.ngayDong) {
       ctx.textAlign = 'right';
       ctx.fillStyle = '#64748b';
-      ctx.font = '600 34px Inter, sans-serif';
-      ctx.fillText(`Ngày đóng: ${r.ngayDong}`, innerX + innerW - 55, curY + 388);
+      ctx.font = '600 36px Inter, sans-serif';
+      ctx.fillText(`Ngày đóng: ${r.ngayDong}`, innerX + innerW - 55, badgeY + 48);
     }
 
-    // 7. Ghi chú
-    curY += 495;
-    drawRoundedRect(ctx, innerX, curY, innerW, 240, 24);
-    ctx.fillStyle = '#fffbeb';
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#fde68a';
+    // 7. Chân trang gọn gàng
+    ctx.beginPath();
+    ctx.moveTo(innerX, cardY + cardH - 135);
+    ctx.lineTo(innerX + innerW, cardY + cardH - 135);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#b45309';
-    ctx.font = '800 36px Inter, sans-serif';
-    ctx.fillText('GHI CHÚ', innerX + 45, curY + 65);
-
-    ctx.fillStyle = '#78350f';
-    ctx.font = '600 36px Inter, sans-serif';
-    const fullNote = `Học phí Tháng số ${pad2(currentThangThu)} của ${hkText}, Năm học ${currentNamHoc}.`
-      + (r.ghiChu ? ` Ghi chú thêm: ${r.ghiChu}.` : '');
-    wrapText(ctx, fullNote, innerX + 45, curY + 125, innerW - 90, 52);
-
-    // 8. Chân trang
     ctx.textAlign = 'center';
     ctx.fillStyle = '#94a3b8';
-    ctx.font = '500 32px Inter, sans-serif';
-    ctx.fillText(`Xuất tự động từ Anh Duy Academy • ${nowStr}`, W / 2, cardY + cardH - 55);
+    ctx.font = '500 34px Inter, sans-serif';
+    ctx.fillText(`Học Toán cùng Anh Duy Academy  •  Xuất tự động lúc ${nowStr}`, W / 2, cardY + cardH - 62);
   }
-
   function downloadReceipt4K() {
     const canvas = document.getElementById('receiptCanvas');
     const a = document.createElement('a');
@@ -1720,6 +2576,558 @@
       renderTuitionTable();
       showToast(res.message);
     }, hideLoader);
+  }
+// === ĐIỂM DANH NHIỀU HỌC SINH CÙNG LÚC ===
+  let bulkAttChoices = {}; // { maHS: 'skip' | 'studied' | 'absent' }
+
+  function openBulkAttendanceModal() {
+    if (!currentNamHoc || !currentHocKy) {
+      showToast('Vui lòng chọn Năm học & Học kỳ trước!', 'error');
+      return;
+    }
+    if (tuitionRecords.length === 0) {
+      showToast('Tháng này chưa có học sinh nào!', 'error');
+      return;
+    }
+
+    bulkAttChoices = {};
+    tuitionRecords.forEach(r => { bulkAttChoices[r.maHS] = 'skip'; });
+
+    $('#bulkAttTitle').text(`Điểm Danh Nhiều HS — ${HK_NAMES[currentHocKy] || currentHocKy} · Tháng số ${pad2(currentThangThu)}`);
+    $('#bulkAttDate').val(getTodayISO());
+    $('#bulkAttTargetSlot').val('auto');
+    $('#bulkAttSearch').val('');
+    $('#bulkAttKhoi').val($('#filterKhoi').val() || '');
+
+    renderBulkAttendanceTable();
+    new bootstrap.Modal('#bulkAttendanceModal').show();
+  }
+
+  function setBulkAttToday() {
+    $('#bulkAttDate').val(getTodayISO());
+    renderBulkAttendanceTable();
+  }
+
+  function getBulkAttVisibleList() {
+    const q = $('#bulkAttSearch').val().trim().toLowerCase();
+    const khoi = $('#bulkAttKhoi').val();
+    return tuitionRecords.filter(r =>
+      (!q || r.hoTen.toLowerCase().includes(q) || r.maHS.toLowerCase().includes(q)) &&
+      (!khoi || r.khoi === khoi)
+    );
+  }
+
+  function getTargetSlotForStudent(rec, mode) {
+    if (mode === 'auto') {
+      return rec.buoi.findIndex(b => !String(b || '').trim()); // -1 nếu đã đủ 8/8
+    }
+    return Number(mode);
+  }
+
+  function renderBulkAttendanceTable() {
+    const list = getBulkAttVisibleList();
+    const ddmm = isoToDDMM($('#bulkAttDate').val()) || getTodayDDMM();
+    const slotMode = $('#bulkAttTargetSlot').val();
+
+    if (list.length === 0) {
+      $('#bulkAttTbody').html('<tr><td colspan="6" class="text-center py-4 text-muted">Không có học sinh nào phù hợp bộ lọc.</td></tr>');
+      updateBulkAttCounters();
+      return;
+    }
+
+    let html = '';
+    list.forEach((r, idx) => {
+      const targetIdx = getTargetSlotForStudent(r, slotMode);
+      const isFull = targetIdx === -1;
+      const alreadyHasDate = r.buoi.some(b => String(b || '').trim() === ddmm);
+      const curChoice = isFull ? 'skip' : (bulkAttChoices[r.maHS] || 'skip');
+      if (isFull) bulkAttChoices[r.maHS] = 'skip';
+
+      let slotInfoHtml = '';
+      if (isFull) {
+        slotInfoHtml = `<span class="badge bg-secondary-subtle text-secondary">Đã đủ 8/8 buổi</span>`;
+      } else {
+        const oldVal = String(r.buoi[targetIdx] || '').trim();
+        slotInfoHtml = `<span class="fw-bold text-primary">Buổi ${targetIdx + 1}</span>`;
+        if (oldVal) {
+          slotInfoHtml += ` <small class="text-warning fw-semibold">(Ghi đè: ${oldVal})</small>`;
+        } else if (alreadyHasDate) {
+          slotInfoHtml += ` <span class="badge bg-warning-subtle text-dark ms-1">Đã có ${ddmm}</span>`;
+        }
+      }
+
+      const rowBg = curChoice === 'studied'
+        ? 'table-success'
+        : (curChoice === 'absent' ? 'table-danger' : '');
+
+      html += `
+        <tr class="${rowBg}">
+          <td class="text-center text-muted fw-semibold">${idx + 1}</td>
+          <td>
+            <div class="fw-bold">${r.hoTen}</div>
+            <small class="text-muted">${r.maHS}${r.ghiChu ? ' • ' + r.ghiChu : ''}</small>
+          </td>
+          <td><span class="badge bg-light text-dark border">${r.khoi}</span></td>
+          <td class="text-center fw-bold">${r.soBuoi}/8</td>
+          <td>${slotInfoHtml}</td>
+          <td class="text-center">
+            <div class="btn-group btn-group-sm" role="group">
+              <button type="button" class="btn ${curChoice === 'skip' ? 'btn-secondary' : 'btn-outline-secondary'}"
+                onclick="setStudentBulkChoice('${r.maHS}', 'skip')" ${isFull ? 'disabled' : ''}>
+                Bỏ qua
+              </button>
+              <button type="button" class="btn ${curChoice === 'studied' ? 'btn-success' : 'btn-outline-success'} fw-semibold"
+                onclick="setStudentBulkChoice('${r.maHS}', 'studied')" ${isFull ? 'disabled' : ''}>
+                <i class="fa-solid fa-check me-1"></i>${ddmm}
+              </button>
+              <button type="button" class="btn ${curChoice === 'absent' ? 'btn-danger' : 'btn-outline-danger'} fw-semibold"
+                onclick="setStudentBulkChoice('${r.maHS}', 'absent')" ${isFull ? 'disabled' : ''}>
+                <i class="fa-solid fa-xmark me-1"></i>Nghỉ (x)
+              </button>
+            </div>
+          </td>
+        </tr>`;
+    });
+
+    $('#bulkAttTbody').html(html);
+    updateBulkAttCounters();
+  }
+
+  function setStudentBulkChoice(maHS, choice) {
+    bulkAttChoices[maHS] = choice;
+    renderBulkAttendanceTable();
+  }
+
+  function setAllVisibleBulkAtt(choice) {
+    const list = getBulkAttVisibleList();
+    const slotMode = $('#bulkAttTargetSlot').val();
+    list.forEach(r => {
+      const targetIdx = getTargetSlotForStudent(r, slotMode);
+      if (targetIdx !== -1) bulkAttChoices[r.maHS] = choice;
+    });
+    renderBulkAttendanceTable();
+  }
+
+  function updateBulkAttCounters() {
+    let studied = 0, absent = 0, skip = 0;
+    tuitionRecords.forEach(r => {
+      const c = bulkAttChoices[r.maHS] || 'skip';
+      if (c === 'studied') studied++;
+      else if (c === 'absent') absent++;
+      else skip++;
+    });
+    $('#bulkCntStudied').text(`Đi học: ${studied}`);
+    $('#bulkCntAbsent').text(`Nghỉ (x): ${absent}`);
+    $('#bulkCntSkip').text(`Bỏ qua: ${skip}`);
+    const totalActive = studied + absent;
+    $('#btnSaveBulkAtt')
+      .prop('disabled', totalActive === 0)
+      .html(`<i class="fa-solid fa-floppy-disk me-1"></i>Lưu điểm danh (${totalActive} HS)`);
+  }
+
+  function submitBulkAttendance() {
+    const ddmm = isoToDDMM($('#bulkAttDate').val());
+    if (!ddmm) {
+      showToast('Vui lòng chọn ngày điểm danh!', 'error');
+      return;
+    }
+
+    const slotMode = $('#bulkAttTargetSlot').val();
+    const updates = [];
+
+    tuitionRecords.forEach(r => {
+      const choice = bulkAttChoices[r.maHS] || 'skip';
+      if (choice === 'skip') return;
+
+      const targetIdx = getTargetSlotForStudent(r, slotMode);
+      if (targetIdx === -1) return;
+
+      r.buoi[targetIdx] = (choice === 'studied') ? ddmm : 'x';
+      r.soBuoi = r.buoi.filter(b => String(b || '').trim() !== '').length;
+
+      updates.push({
+        maHS: r.maHS,
+        buoi: r.buoi,
+        soBuoi: r.soBuoi
+      });
+    });
+
+    if (updates.length === 0) {
+      showToast('Chưa có học sinh nào được chọn điểm danh!', 'error');
+      return;
+    }
+
+    $('#btnSaveBulkAtt').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>Đang lưu...');
+    showLoader(`Đang lưu điểm danh ${updates.length} học sinh...`, `Ngày ${ddmm} — Tháng số ${pad2(currentThangThu)}`);
+
+    postGAS({
+      action: 'saveAttendanceBatch',
+      namHoc: currentNamHoc,
+      hocKy: currentHocKy,
+      thangThu: currentThangThu,
+      updates: updates
+    }, function(res) {
+      bootstrap.Modal.getInstance(document.getElementById('bulkAttendanceModal')).hide();
+      renderTuitionTable();
+      showToast(res.message || `Đã lưu điểm danh cho ${updates.length} học sinh!`);
+    }, function() {
+      $('#btnSaveBulkAtt').prop('disabled', false);
+      updateBulkAttCounters();
+      hideLoader();
+    });
+  }
+// === XUẤT ẢNH DANH SÁCH ĐI HỌC & VẮNG THEO NGÀY ===
+  let imgAttState = {}; // { maHS: 'present' | 'absent' | 'hide' }
+  let currentDailyAttFileName = 'DiemDanh_Ngay.png';
+
+  function openDailyAttImageModal() {
+    if (!currentNamHoc || !currentHocKy) {
+      showToast('Vui lòng chọn Năm học & Học kỳ trước!', 'error');
+      return;
+    }
+    if (tuitionRecords.length === 0) {
+      showToast('Tháng này chưa có học sinh nào!', 'error');
+      return;
+    }
+
+    $('#imgAttDate').val(getTodayISO());
+    $('#imgAttKhoi').val($('#filterKhoi').val() || '');
+    $('#imgAttNote').val('');
+    onChangeImgAttFilter();
+    new bootstrap.Modal('#dailyAttImageModal').show();
+  }
+
+  function setImgAttToday() {
+    $('#imgAttDate').val(getTodayISO());
+    onChangeImgAttFilter();
+  }
+
+  function getImgAttVisibleStudents() {
+    const khoi = $('#imgAttKhoi').val();
+    return tuitionRecords.filter(r => !khoi || r.khoi === khoi);
+  }
+
+  function onChangeImgAttFilter() {
+    const ddmm = isoToDDMM($('#imgAttDate').val()) || getTodayDDMM();
+    const list = getImgAttVisibleStudents();
+    imgAttState = {};
+
+    list.forEach(r => {
+      const hasDate = r.buoi.some(b => String(b || '').trim() === ddmm);
+      imgAttState[r.maHS] = hasDate ? 'present' : 'hide';
+    });
+
+    renderImgAttList();
+    renderDailyAttCanvas();
+  }
+
+  function setImgAttStudentStatus(maHS, st) {
+    imgAttState[maHS] = st;
+    renderImgAttList();
+    renderDailyAttCanvas();
+  }
+
+  function markRemainingAs(targetStatus) {
+    const list = getImgAttVisibleStudents();
+    list.forEach(r => {
+      if (imgAttState[r.maHS] !== 'present') {
+        imgAttState[r.maHS] = targetStatus;
+      }
+    });
+    renderImgAttList();
+    renderDailyAttCanvas();
+  }
+
+  function renderImgAttList() {
+    const list = getImgAttVisibleStudents();
+    let cntPresent = 0, cntAbsent = 0, cntHide = 0;
+    let html = '';
+
+    list.forEach(r => {
+      const st = imgAttState[r.maHS] || 'hide';
+      if (st === 'present') cntPresent++;
+      else if (st === 'absent') cntAbsent++;
+      else cntHide++;
+
+      const rowCls = st === 'present' ? 'table-success' : (st === 'absent' ? 'table-danger' : '');
+      html += `
+        <tr class="${rowCls}">
+          <td>
+            <div class="fw-bold small">${r.hoTen}</div>
+            <small class="text-muted" style="font-size:11px;">${r.maHS} • ${r.soBuoi}/8 buổi</small>
+          </td>
+          <td><span class="badge bg-light text-dark border" style="font-size:11px;">${r.khoi}</span></td>
+          <td class="text-center">
+            <div class="btn-group btn-group-sm" role="group">
+              <button type="button" class="btn ${st === 'present' ? 'btn-success' : 'btn-outline-success'} py-0 px-2"
+                onclick="setImgAttStudentStatus('${r.maHS}', 'present')">Đi học</button>
+              <button type="button" class="btn ${st === 'absent' ? 'btn-danger' : 'btn-outline-danger'} py-0 px-2"
+                onclick="setImgAttStudentStatus('${r.maHS}', 'absent')">Vắng</button>
+              <button type="button" class="btn ${st === 'hide' ? 'btn-secondary' : 'btn-outline-secondary'} py-0 px-2"
+                onclick="setImgAttStudentStatus('${r.maHS}', 'hide')">Ẩn</button>
+            </div>
+          </td>
+        </tr>`;
+    });
+
+    $('#imgCntPresent').text(`Đi học: ${cntPresent}`);
+    $('#imgCntAbsent').text(`Vắng: ${cntAbsent}`);
+    $('#imgCntHide').text(`Ẩn: ${cntHide}`);
+    $('#imgAttListTbody').html(html || '<tr><td colspan="3" class="text-center py-4 text-muted">Không có học sinh.</td></tr>');
+  }
+
+  function renderDailyAttCanvas() {
+    const iso = $('#imgAttDate').val() || getTodayISO();
+    const parts = iso.split('-');
+    const fullDateStr = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : getTodayDDMM();
+    const ddmm = parts.length === 3 ? `${parts[2]}/${parts[1]}` : getTodayDDMM();
+    const ddmmFile = parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : 'Ngay';
+    const khoi = $('#imgAttKhoi').val();
+    const subNote = $('#imgAttNote').val().trim();
+
+    currentDailyAttFileName = `DiemDanh_${khoi ? khoi.replace(/\s+/g, '') + '_' : ''}${ddmmFile}.png`;
+
+    const list = getImgAttVisibleStudents();
+    const presentList = list.filter(r => imgAttState[r.maHS] === 'present');
+    const absentList = list.filter(r => imgAttState[r.maHS] === 'absent');
+
+    const W = 2160;
+    const pad = 80;
+    const cardX = pad, cardY = pad, cardW = W - pad * 2;
+    const innerX = cardX + 80;
+    const innerW = cardW - 160;
+
+    // Tính chiều cao động theo số học sinh (lưới 2 cột)
+    const rowH = 104, rowGap = 20, colGap = 28;
+    const presentRows = Math.max(1, Math.ceil(presentList.length / 2));
+    const absentRows = Math.max(1, Math.ceil(absentList.length / 2));
+
+    const headerH = 380;
+    const statsH = 190;
+    const presentBlockH = 95 + presentRows * (rowH + rowGap);
+    const absentBlockH = 95 + absentRows * (rowH + rowGap);
+    const footerH = 145;
+
+    const cardH = headerH + 55 + statsH + 65 + presentBlockH + 55 + absentBlockH + footerH;
+    const H = cardH + pad * 2;
+
+    const canvas = document.getElementById('dailyAttCanvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // 1. Nền tổng thể & Card trắng
+    ctx.fillStyle = '#edf2f7';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
+    ctx.shadowBlur = 50;
+    ctx.shadowOffsetY = 18;
+    drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 44);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.restore();
+
+    // 2. Header xanh học thuật
+    ctx.save();
+    drawTopRoundedRect(ctx, cardX, cardY, cardW, headerH, 44);
+    ctx.clip();
+    const grad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + headerH);
+    grad.addColorStop(0, '#0a3358');
+    grad.addColorStop(0.55, '#0f4c81');
+    grad.addColorStop(1, '#1b6ca8');
+    ctx.fillStyle = grad;
+    ctx.fillRect(cardX, cardY, cardW, headerH);
+
+    ctx.fillStyle = '#10b981';
+    ctx.fillRect(cardX, cardY + headerH - 10, cardW, 10);
+    ctx.restore();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.font = '700 38px Inter, sans-serif';
+    ctx.fillText('HỌC TOÁN CÙNG ANH DUY ACADEMY', W / 2, cardY + 102);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 78px Inter, sans-serif';
+    ctx.fillText('BẢNG ĐIỂM DANH NGÀY HỌC', W / 2, cardY + 206);
+
+    const subText = `Ngày ${fullDateStr}  •  ${khoi || 'Tất cả khối'}` + (subNote ? `  •  ${subNote}` : '');
+    const pillW = Math.min(innerW, Math.max(760, ctx.measureText(subText).width + 120));
+    const pillH = 74;
+    const pillX = (W - pillW) / 2, pillY = cardY + 252;
+    drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 37);
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 36px Inter, sans-serif';
+    ctx.fillText(subText, W / 2, pillY + 49);
+
+    // 3. Thanh 3 chỉ số tổng quan
+    let curY = cardY + headerH + 55;
+    const kpiGap = 30;
+    const kpiW = (innerW - kpiGap * 2) / 3;
+    const totalShown = presentList.length + absentList.length;
+    const kpis = [
+      { label: 'SĨ SỐ CA HỌC', val: `${totalShown} HS`, bg: '#f8fafc', bd: '#cbd5e1', fg: '#0f4c81' },
+      { label: 'ĐI HỌC', val: `${presentList.length} HS`, bg: '#ecfdf5', bd: '#6ee7b7', fg: '#059669' },
+      { label: 'VẮNG MẶT', val: `${absentList.length} HS`, bg: '#fef2f2', bd: '#fca5a5', fg: '#dc2626' }
+    ];
+
+    kpis.forEach((k, idx) => {
+      const kx = innerX + idx * (kpiW + kpiGap);
+      drawRoundedRect(ctx, kx, curY, kpiW, statsH, 24);
+      ctx.fillStyle = k.bg;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = k.bd;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#64748b';
+      ctx.font = '700 30px Inter, sans-serif';
+      ctx.fillText(k.label, kx + kpiW / 2, curY + 62);
+
+      ctx.fillStyle = k.fg;
+      ctx.font = '800 64px Inter, sans-serif';
+      ctx.fillText(k.val, kx + kpiW / 2, curY + 146);
+    });
+
+    // Hàm vẽ 1 khu vực danh sách (Đi học / Vắng)
+    function drawStudentSection(title, items, startY, theme) {
+      drawRoundedRect(ctx, innerX, startY - 36, 12, 46, 6);
+      ctx.fillStyle = theme.accent;
+      ctx.fill();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = theme.accent;
+      ctx.font = '800 42px Inter, sans-serif';
+      ctx.fillText(`${title} (${items.length} HS)`, innerX + 30, startY);
+
+      let y = startY + 42;
+      if (items.length === 0) {
+        drawRoundedRect(ctx, innerX, y, innerW, rowH, 20);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 34px Inter, sans-serif';
+        ctx.fillText(theme.emptyText, innerX + innerW / 2, y + 64);
+        return y + rowH + rowGap;
+      }
+
+      const cellW = (innerW - colGap) / 2;
+      items.forEach((r, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const cx = innerX + col * (cellW + colGap);
+        const cy = y + row * (rowH + rowGap);
+
+        drawRoundedRect(ctx, cx, cy, cellW, rowH, 20);
+        ctx.fillStyle = theme.bg;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = theme.bd;
+        ctx.stroke();
+
+        // Số thứ tự tròn
+        ctx.beginPath();
+        ctx.arc(cx + 48, cy + rowH / 2, 26, 0, Math.PI * 2);
+        ctx.fillStyle = theme.badgeBg;
+        ctx.fill();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = theme.accent;
+        ctx.font = '800 28px Inter, sans-serif';
+        ctx.fillText(String(idx + 1), cx + 48, cy + rowH / 2 + 10);
+
+        // Họ tên
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 36px Inter, sans-serif';
+        ctx.fillText(r.hoTen, cx + 92, cy + 64);
+
+       // Khối + Buổi thứ mấy bên phải
+        const matchedIdx = r.buoi.findIndex(b => String(b || '').trim() === ddmm);
+        let buoiText = '';
+        if (theme.isPresent) {
+          const buoiSo = matchedIdx !== -1 ? (matchedIdx + 1) : Math.min(8, r.soBuoi + 1);
+          buoiText = `Buổi ${buoiSo}`;
+        } else {
+          buoiText = r.soBuoi > 0 ? `Buổi ${r.soBuoi}` : 'Chưa học buổi nào';
+        }
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = theme.accent;
+        ctx.font = '700 30px Inter, sans-serif';
+        ctx.fillText(`${r.khoi} • ${buoiText}`, cx + cellW - 30, cy + 62);
+      });
+
+      const rows = Math.ceil(items.length / 2);
+      return y + rows * (rowH + rowGap);
+    }
+
+    // 4. Vẽ 2 khu vực
+    curY += statsH + 75;
+   curY = drawStudentSection('DANH SÁCH ĐI HỌC', presentList, curY, {
+      isPresent: true,
+      accent: '#059669', bg: '#f0fdf4', bd: '#86efac', badgeBg: '#dcfce7',
+      emptyText: 'Chưa có học sinh nào được đánh dấu Đi học'
+    });
+
+    curY += 55;
+    drawStudentSection('DANH SÁCH VẮNG MẶT', absentList, curY, {
+      accent: '#dc2626', bg: '#fef2f2', bd: '#fca5a5', badgeBg: '#fee2e2',
+      emptyText: 'Không có học sinh vắng mặt'
+    });
+
+    // 5. Chân trang
+    const nowStr = new Date().toLocaleString('vi-VN', { hour12: false });
+    ctx.beginPath();
+    ctx.moveTo(innerX, cardY + cardH - 115);
+    ctx.lineTo(innerX + innerW, cardY + cardH - 115);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '500 32px Inter, sans-serif';
+    ctx.fillText(`Học Toán cùng Anh Duy Academy  •  Tháng số ${pad2(currentThangThu)} (${currentNamHoc})  •  Xuất lúc ${nowStr}`, W / 2, cardY + cardH - 50);
+
+    $('#dailyAttPreviewImg').attr('src', canvas.toDataURL('image/png', 1.0));
+    $('#imgAttResolution').text(`${W} × ${H} px`);
+  }
+
+  function downloadDailyAttImage() {
+    const canvas = document.getElementById('dailyAttCanvas');
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png', 1.0);
+    a.download = currentDailyAttFileName;
+    a.click();
+    showToast('Đã tải ảnh danh sách điểm danh!');
+  }
+
+  function copyDailyAttImage() {
+    const canvas = document.getElementById('dailyAttCanvas');
+    canvas.toBlob(function(blob) {
+      if (!blob || !navigator.clipboard || !window.ClipboardItem) {
+        showToast('Trình duyệt không hỗ trợ copy ảnh, hãy bấm Tải ảnh (.PNG)!', 'error');
+        return;
+      }
+      navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+        .then(() => showToast('Đã copy ảnh! Bạn có thể Ctrl+V gửi thẳng vào nhóm Zalo.'))
+        .catch(() => showToast('Không thể copy ảnh, hãy dùng nút Tải ảnh (.PNG)!', 'error'));
+    }, 'image/png', 1.0);
   }
 </script>
 </body>
