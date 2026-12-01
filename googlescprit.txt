@@ -24,6 +24,8 @@ function doGet(e) {
     } else if (action === "getTuitionData") {
       // Tải toàn bộ dữ liệu học phí 1 lần duy nhất
       result = getTuitionData();
+    } else if (action === "getScheduleData") {
+      result = getScheduleData();
     } else {
       return jsonResponse({ error: "Action không hợp lệ." });
     }
@@ -84,6 +86,14 @@ function doPost(e) {
       result = removeTuitionRow(payload.namHoc, payload.hocKy, payload.thangThu, payload.maHS);
     } else if (action === "promoteGrades") {
       result = promoteGrades(payload);
+    } else if (action === "saveScheduleBatch") {
+      result = saveScheduleBatch(payload);
+    } else if (action === "saveSeatingLayout") {
+      result = saveSeatingLayout(payload);
+    } else if (action === "saveTeacherTKB") {
+      result = saveTeacherTKB(payload);
+    } else if (action === "importOldScheduleSheets") {
+      result = importOldScheduleSheets();
     } else {
       return ContentService.createTextOutput("Lỗi: Action không hợp lệ.").setMimeType(ContentService.MimeType.TEXT);
     }
@@ -108,6 +118,7 @@ function jsonResponse(obj) {
 var SYSTEM_SHEETS = [
   "Q&A", "WEB", "ChiTietAnh", "LogVaoRa",
   "CauHinhHocKy", "DS_HocSinh", "ThuHocPhi",
+  "LichHoc_HS", "SoDoLop", "TKB_GiaoVien",
   "Thu tiền", "TKB", "Lớp 10", "Lớp 11", "Lớp 12"
 ];
 
@@ -1020,5 +1031,261 @@ function saveAttendanceBatch(p) {
     success: true,
     updatedCount: updatedCount,
     message: "Đã lưu điểm danh cho " + updatedCount + " học sinh!"
+  };
+}
+
+// ==========================================
+// 5. MODULE CA HỌC, SƠ ĐỒ LỚP & TKB GIÁO VIÊN
+// ==========================================
+function ensureScheduleSheets() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  var lichSheet = ss.getSheetByName("LichHoc_HS");
+  if (!lichSheet) {
+    lichSheet = ss.insertSheet("LichHoc_HS");
+    lichSheet.appendRow(["MaHS", "HoTen", "Khoi", "NhomLop", "Buoi1", "Buoi2", "Buoi3", "GhiChu"]);
+    lichSheet.getRange("A1:H1").setFontWeight("bold").setBackground("#0f4c81").setFontColor("white");
+    lichSheet.setFrozenRows(1);
+  }
+
+  var seatSheet = ss.getSheetByName("SoDoLop");
+  if (!seatSheet) {
+    seatSheet = ss.insertSheet("SoDoLop");
+    seatSheet.appendRow(["Key", "SoHang", "SoCot", "SeatMapJSON"]);
+    seatSheet.getRange("A1:D1").setFontWeight("bold").setBackground("#0f4c81").setFontColor("white");
+    seatSheet.setFrozenRows(1);
+  }
+
+  var tkbSheet = ss.getSheetByName("TKB_GiaoVien");
+  if (!tkbSheet) {
+    tkbSheet = ss.insertSheet("TKB_GiaoVien");
+    tkbSheet.appendRow(["KhungGio", "T2", "T3", "T4", "T5", "T6", "T7", "CN"]);
+    tkbSheet.getRange("A1:H1").setFontWeight("bold").setBackground("#0f4c81").setFontColor("white");
+    tkbSheet.setFrozenRows(1);
+  }
+
+  return { lichSheet: lichSheet, seatSheet: seatSheet, tkbSheet: tkbSheet };
+}
+
+function getScheduleData() {
+  var tSheets = ensureTuitionSheets();
+  var sSheets = ensureScheduleSheets();
+
+  // 1. Lấy DS_HocSinh chung cơ sở dữ liệu
+  var students = [];
+  if (tSheets.dsSheet.getLastRow() > 1) {
+    var dsVals = tSheets.dsSheet.getRange(2, 1, tSheets.dsSheet.getLastRow() - 1, 8).getDisplayValues();
+    dsVals.forEach(function(r) {
+      if (!r[0]) return;
+      students.push({
+        maHS: r[0], hoTen: r[1], khoi: r[2],
+        hocPhiChuan: Number(String(r[3]).replace(/[^\d]/g, "")) || 400000,
+        trangThai: r[4] || "Đang học", ghiChu: r[7] || ""
+      });
+    });
+  }
+
+  // 2. Lấy LichHoc_HS
+  var schedules = [];
+  if (sSheets.lichSheet.getLastRow() > 1) {
+    var lVals = sSheets.lichSheet.getRange(2, 1, sSheets.lichSheet.getLastRow() - 1, 8).getDisplayValues();
+    lVals.forEach(function(r) {
+      if (!r[0]) return;
+      schedules.push({
+        maHS: r[0], hoTen: r[1], khoi: r[2], nhomLop: r[3],
+        buoi1: r[4], buoi2: r[5], buoi3: r[6], ghiChu: r[7]
+      });
+    });
+  }
+
+  // 3. Lấy SoDoLop
+  var seatingMap = {};
+  if (sSheets.seatSheet.getLastRow() > 1) {
+    var seatVals = sSheets.seatSheet.getRange(2, 1, sSheets.seatSheet.getLastRow() - 1, 4).getDisplayValues();
+    seatVals.forEach(function(r) {
+      if (!r[0]) return;
+      var parsed = {};
+      try { parsed = JSON.parse(r[3] || "{}"); } catch (e) { parsed = {}; }
+      seatingMap[r[0]] = {
+        rows: Number(r[1]) || 4,
+        cols: Number(r[2]) || 6,
+        seats: parsed
+      };
+    });
+  }
+
+  // 4. Lấy TKB_GiaoVien
+  var tkb = [];
+  if (sSheets.tkbSheet.getLastRow() > 1) {
+    var tkbVals = sSheets.tkbSheet.getRange(2, 1, sSheets.tkbSheet.getLastRow() - 1, 8).getDisplayValues();
+    tkbVals.forEach(function(r) {
+      if (!r[0]) return;
+      tkb.push({
+        khungGio: r[0], T2: r[1], T3: r[2], T4: r[3],
+        T5: r[4], T6: r[5], T7: r[6], CN: r[7]
+      });
+    });
+  }
+
+  return { students: students, schedules: schedules, seatingMap: seatingMap, tkb: tkb };
+}
+
+function saveScheduleBatch(p) {
+  var list = p.schedules || [];
+  if (list.length === 0) return { error: "Không có dữ liệu ca học để lưu." };
+
+  var lichSheet = ensureScheduleSheets().lichSheet;
+  var existingRowMap = {};
+  var lastRow = lichSheet.getLastRow();
+  if (lastRow > 1) {
+    var ids = lichSheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues();
+    for (var i = 0; i < ids.length; i++) {
+      if (ids[i][0]) existingRowMap[ids[i][0]] = i + 2;
+    }
+  }
+
+  var newRows = [];
+  list.forEach(function(item) {
+    if (!item || !item.maHS) return;
+    var rowData = [
+      item.maHS, item.hoTen || "", item.khoi || "", item.nhomLop || "",
+      item.buoi1 || "", item.buoi2 || "", item.buoi3 || "", item.ghiChu || ""
+    ];
+    if (existingRowMap[item.maHS]) {
+      var rIdx = existingRowMap[item.maHS];
+      lichSheet.getRange(rIdx, 5, 1, 3).setNumberFormat("@");
+      lichSheet.getRange(rIdx, 1, 1, 8).setValues([rowData]);
+    } else {
+      newRows.push(rowData);
+    }
+  });
+
+  if (newRows.length > 0) {
+    var startRow = lichSheet.getLastRow() + 1;
+    lichSheet.getRange(startRow, 5, newRows.length, 3).setNumberFormat("@");
+    lichSheet.getRange(startRow, 1, newRows.length, 8).setValues(newRows);
+  }
+
+  return { success: true, message: "Đã lưu ca học cho " + list.length + " học sinh!" };
+}
+
+function saveSeatingLayout(p) {
+  if (!p.key) return { error: "Thiếu mã ca học (Key)." };
+  var seatSheet = ensureScheduleSheets().seatSheet;
+  var lastRow = seatSheet.getLastRow();
+  var targetRow = -1;
+
+  if (lastRow > 1) {
+    var keys = seatSheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues();
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i][0] === p.key) { targetRow = i + 2; break; }
+    }
+  }
+
+  var row = [p.key, Number(p.rows) || 4, Number(p.cols) || 6, JSON.stringify(p.seats || {})];
+  if (targetRow === -1) seatSheet.appendRow(row);
+  else seatSheet.getRange(targetRow, 1, 1, 4).setValues([row]);
+
+  return { success: true, message: "Đã lưu sơ đồ lớp học!" };
+}
+
+function saveTeacherTKB(p) {
+  var tkb = p.tkb || [];
+  var tkbSheet = ensureScheduleSheets().tkbSheet;
+  if (tkbSheet.getLastRow() > 1) {
+    tkbSheet.getRange(2, 1, tkbSheet.getLastRow() - 1, 8).clearContent();
+  }
+  if (tkb.length > 0) {
+    var rows = tkb.map(function(r) {
+      return [r.khungGio || "", r.T2 || "", r.T3 || "", r.T4 || "", r.T5 || "", r.T6 || "", r.T7 || "", r.CN || ""];
+    });
+    tkbSheet.getRange(2, 1, rows.length, 8).setNumberFormat("@");
+    tkbSheet.getRange(2, 1, rows.length, 8).setValues(rows);
+  }
+  return { success: true, message: "Đã lưu Thời Khóa Biểu Giáo Viên!" };
+}
+
+// Đọc tự động từ các sheet cũ "Lớp 10", "Lớp 11", "Lớp 12", "TKB" (nếu có)
+function importOldScheduleSheets() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var tSheets = ensureTuitionSheets();
+  var sSheets = ensureScheduleSheets();
+
+  // Map tên + khối -> MaHS từ DS_HocSinh
+  var masterByKey = {};
+  if (tSheets.dsSheet.getLastRow() > 1) {
+    var dsVals = tSheets.dsSheet.getRange(2, 1, tSheets.dsSheet.getLastRow() - 1, 8).getDisplayValues();
+    dsVals.forEach(function(r) {
+      if (!r[0] || !r[1]) return;
+      var k = String(r[2]).trim().toLowerCase() + "|" + String(r[1]).trim().toLowerCase();
+      masterByKey[k] = { maHS: r[0], hoTen: r[1], khoi: r[2] };
+    });
+  }
+
+  var importedSchedules = [];
+  var gradeSheets = [
+    { sheetName: "Lớp 10", khoi: "Khối 10" },
+    { sheetName: "Lớp 11", khoi: "Khối 11" },
+    { sheetName: "Lớp 12", khoi: "Khối 12" }
+  ];
+
+  gradeSheets.forEach(function(cfg) {
+    var sh = ss.getSheetByName(cfg.sheetName);
+    if (!sh || sh.getLastRow() <= 1) return;
+    var vals = sh.getDataRange().getDisplayValues();
+    var sectionIdx = 0;
+
+    for (var i = 0; i < vals.length; i++) {
+      var stt = String(vals[i][0] || "").trim();
+      var name = String(vals[i][1] || "").trim();
+      if (stt.toUpperCase() === "STT") { sectionIdx++; continue; }
+      if (!/^\d+$/.test(stt) || !name) continue;
+
+      var match = masterByKey[cfg.khoi.toLowerCase() + "|" + name.toLowerCase()];
+      if (!match) continue;
+
+      var slots = [];
+      for (var c = 2; c < vals[i].length; c++) {
+        var cell = String(vals[i][c] || "").trim();
+        if (cell) slots.push(cell);
+      }
+
+      var nhom = "";
+      if (cfg.khoi === "Khối 10" && sectionIdx === 1) nhom = "Chuyên";
+      else if (cfg.khoi === "Khối 12" && sectionIdx === 2) nhom = "Đạt Thanh";
+
+      importedSchedules.push({
+        maHS: match.maHS, hoTen: match.hoTen, khoi: match.khoi, nhomLop: nhom,
+        buoi1: slots[0] || "", buoi2: slots[1] || "", buoi3: slots[2] || "", ghiChu: ""
+      });
+    }
+  });
+
+  if (importedSchedules.length > 0) {
+    saveScheduleBatch({ schedules: importedSchedules });
+  }
+
+  // Import sheet TKB nếu có
+  var oldTkb = ss.getSheetByName("TKB");
+  var tkbImported = 0;
+  if (oldTkb && oldTkb.getLastRow() > 1) {
+    var tv = oldTkb.getDataRange().getDisplayValues();
+    var tkbList = [];
+    for (var r = 1; r < tv.length; r++) {
+      if (!String(tv[r][0] || "").trim()) continue;
+      tkbList.push({
+        khungGio: tv[r][0], T2: tv[r][1] || "", T3: tv[r][2] || "", T4: tv[r][3] || "",
+        T5: tv[r][4] || "", T6: tv[r][5] || "", T7: tv[r][6] || "", CN: tv[r][7] || ""
+      });
+    }
+    if (tkbList.length > 0) {
+      saveTeacherTKB({ tkb: tkbList });
+      tkbImported = tkbList.length;
+    }
+  }
+
+  return {
+    success: true,
+    message: "Đã đồng bộ " + importedSchedules.length + " lịch HS và " + tkbImported + " khung giờ TKB!"
   };
 }
